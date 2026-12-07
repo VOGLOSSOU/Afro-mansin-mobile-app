@@ -6,38 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/utils/app_info.dart';
-import '../../data/onboarding_repository.dart';
-import '../widgets/onboarding_page.dart';
+import '../../../../core/audio/audio_guide_service.dart';
+import '../../../../core/i18n/app_strings.dart';
+import '../../../preferences/data/app_preferences.dart';
+import '../../../preferences/presentation/widgets/header_controls.dart';
 
-// Images plein écran (portrait) — originaux dans design/onboarding/.
-const _pages = [
-  OnboardingPage(
-    imageAsset: 'assets/images/onboarding_1.jpg',
-    title: "Le savoir des plantes d'Afrique",
-    body:
-        'Trouvez les plantes médicinales utilisées dans votre pays : '
-        'par maladie, en cas d\'urgence ou pour vos besoins en vitamines.',
-  ),
-  OnboardingPage(
-    imageAsset: 'assets/images/onboarding_2.jpg',
-    title: 'Dans votre langue',
-    body:
-        'Chaque plante a ses noms en fon, yoruba, adja, dendi… '
-        'Écoutez-les pour la reconnaître et en parler autour de vous.',
-  ),
-  OnboardingPage(
-    imageAsset: 'assets/images/onboarding_3.jpg',
-    imageAlignment: Alignment(0.5, 0), // la tasse est à droite
-    title: 'Une information, pas une ordonnance',
-    body: AppInfo.medicalDisclaimer,
-    highlightBody: true,
-    note:
-        'Consultez les précautions de chaque plante. En cas de doute, '
-        'demandez conseil à un professionnel de santé.',
-  ),
-];
-
+/// Onboarding ultracourt : phrase de sécurité essentielle, visuelle et lue en audio.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -46,148 +20,217 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  final _pageController = PageController();
-  int _currentIndex = 0;
-
-  bool get _isLastPage => _currentIndex == _pages.length - 1;
-
-  static const _pageTransition = Duration(milliseconds: 350);
-
-  void _next() {
-    _pageController.nextPage(duration: _pageTransition, curve: Curves.easeOut);
-  }
-
-  // « Passer » mène à la dernière page plutôt que de sauter l'onboarding :
-  // l'avertissement médical doit toujours être vu.
-  void _skip() {
-    _pageController.animateToPage(
-      _pages.length - 1,
-      duration: _pageTransition,
-      curve: Curves.easeOut,
-    );
-  }
-
-  Future<void> _finish() async {
-    await ref.read(onboardingRepositoryProvider).markOnboardingSeen();
-    if (!mounted) return;
-    context.go(AppRoutes.home);
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(audioEnabledProvider)) {
+        _speakSafety(force: false);
+      }
+    });
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Précharge les images pour un défilement sans flash
-    for (final page in _pages) {
-      precacheImage(
-        AssetImage(page.imageAsset),
-        context,
-        onError: (_, _) {}, // image pas encore fournie : fond de secours
-      );
-    }
+    precacheImage(
+      const AssetImage('assets/images/onboarding_3.jpg'),
+      context,
+      onError: (_, _) {},
+    );
   }
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
+  Future<void> _speakSafety({bool force = true}) async {
+    final lang = ref.read(currentLanguageProvider);
+    final strings = AppStrings.of(lang);
+    final enabled = force || ref.read(audioEnabledProvider);
+    await ref.read(audioGuideProvider).playPrompt(
+      language: lang,
+      assetKey: AudioAssetKeys.safetyPhrase,
+      fallbackText: strings.safetyPhrase,
+      enabled: enabled,
+    );
+  }
+
+  Future<void> _finish() async {
+    await ref.read(audioGuideProvider).stop();
+    await ref.read(appPreferencesProvider.notifier).markOnboardingSeen();
+    if (!mounted) return;
+    context.go(AppRoutes.home);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Icônes de la barre de statut en clair, sur l'image
+    final lang = ref.watch(currentLanguageProvider);
+    final strings = AppStrings.of(lang);
+    final textTheme = Theme.of(context).textTheme;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: AppColors.primaryDark,
         body: Stack(
+          fit: StackFit.expand,
           children: [
-            PageView(
-              controller: _pageController,
-              onPageChanged: (index) => setState(() => _currentIndex = index),
-              children: _pages,
-            ),
-            SafeArea(
-              child: Align(
-                alignment: Alignment.topRight,
-                child: SizedBox(
-                  height: OnboardingPage.topBarHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                    ),
-                    child: Visibility(
-                      visible: !_isLastPage,
-                      child: TextButton(
-                        onPressed: _skip,
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.textOnPrimary,
-                        ),
-                        child: const Text('Passer'),
-                      ),
-                    ),
+            Image.asset(
+              'assets/images/onboarding_3.jpg',
+              fit: BoxFit.cover,
+              alignment: const Alignment(0.5, 0),
+              errorBuilder: (_, _, _) => const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [AppColors.primary, AppColors.primaryDark],
                   ),
                 ),
               ),
             ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.25, 0.6, 1.0],
+                  colors: [
+                    AppColors.shade.withValues(alpha: 0.45),
+                    AppColors.shade.withValues(alpha: 0.2),
+                    AppColors.shade.withValues(alpha: 0.78),
+                    AppColors.shade.withValues(alpha: 0.94),
+                  ],
+                ),
+              ),
+            ),
             SafeArea(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: SizedBox(
-                  height: OnboardingPage.controlsHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.xl,
-                      AppSpacing.md,
-                      AppSpacing.xl,
-                      AppSpacing.xl,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                    child: Row(
                       children: [
-                        _PageDots(count: _pages.length, current: _currentIndex),
-                        const SizedBox(height: AppSpacing.xl),
-                        FilledButton(
-                          onPressed: _isLastPage ? _finish : _next,
-                          child: Text(_isLastPage ? 'Commencer' : 'Suivant'),
+                        IconButton(
+                          tooltip: strings.changeLanguage,
+                          onPressed: () {
+                            ref.read(audioGuideProvider).stop();
+                            context.go(AppRoutes.language);
+                          },
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: AppColors.textOnPrimary,
+                          ),
                         ),
+                        const Spacer(),
+                        const SpeakerToggleButton(onLightBackground: false),
                       ],
                     ),
                   ),
-                ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.xl,
+                          AppSpacing.md,
+                          AppSpacing.xl,
+                          AppSpacing.xl,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: (constraints.maxHeight - AppSpacing.xl)
+                                .clamp(0.0, double.infinity),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                decoration: BoxDecoration(
+                                  color: AppColors.textOnPrimary.withValues(
+                                    alpha: 0.16,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.md,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.health_and_safety_outlined,
+                                  size: 32,
+                                  color: AppColors.textOnPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              Text(
+                                strings.safetyTitle,
+                                style: textTheme.headlineLarge?.copyWith(
+                                  color: AppColors.textOnPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                strings.safetyShortHint,
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: AppColors.accent,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              Text(
+                                strings.safetyPhrase,
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: AppColors.textOnPrimary,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              if (lang == AppLanguage.fon) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                Text(
+                                  strings.fonDraftNotice,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: AppColors.textOnPrimary.withValues(
+                                      alpha: 0.8,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.lg),
+                              OutlinedButton.icon(
+                                onPressed: () => _speakSafety(force: true),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.textOnPrimary,
+                                  side: BorderSide(
+                                    color: AppColors.textOnPrimary.withValues(
+                                      alpha: 0.65,
+                                    ),
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.md,
+                                    ),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.volume_up_rounded),
+                                label: Text(strings.listenAgain),
+                              ),
+                              const SizedBox(height: AppSpacing.xl),
+                              FilledButton(
+                                onPressed: _finish,
+                                child: Text(strings.startAction),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _PageDots extends StatelessWidget {
-  final int count;
-  final int current;
-
-  const _PageDots({required this.count, required this.current});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(count, (index) {
-        final isActive = index == current;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          width: isActive ? 24 : 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: isActive
-                ? AppColors.textOnPrimary
-                : AppColors.textOnPrimary.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(AppRadius.full),
-          ),
-        );
-      }),
     );
   }
 }

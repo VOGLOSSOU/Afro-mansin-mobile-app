@@ -9,10 +9,14 @@ import '../../features/catalogue/presentation/screens/plant_screen.dart';
 import '../../features/catalogue/presentation/widgets/catalogue_widgets.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../../features/preferences/presentation/screens/language_selection_screen.dart';
+import '../../features/preferences/presentation/screens/speaker_setup_screen.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
 
 class AppRoutes {
   static const splash = '/';
+  static const language = '/langue';
+  static const speakerSetup = '/audio';
   static const onboarding = '/onboarding';
   static const home = '/home';
 }
@@ -39,6 +43,16 @@ GoRouter createAppRouter({
   ),
   routes: [
     GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+    GoRoute(
+      path: AppRoutes.language,
+      builder: (_, state) => LanguageSelectionScreen(
+        fromSettings: state.uri.queryParameters['modifier'] == 'true',
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.speakerSetup,
+      builder: (_, _) => const SpeakerSetupScreen(),
+    ),
     GoRoute(
       path: AppRoutes.onboarding,
       builder: (_, _) => const OnboardingScreen(),

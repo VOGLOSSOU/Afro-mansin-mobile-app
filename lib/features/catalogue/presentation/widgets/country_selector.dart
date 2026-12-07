@@ -58,8 +58,8 @@ class CountrySelector extends ConsumerWidget {
             label: 'Pays sélectionné : ${country.name}. Changer de pays',
             excludeSemantics: true,
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 150, minHeight: 48),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              constraints: const BoxConstraints(maxWidth: 118, minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -68,7 +68,7 @@ class CountrySelector extends ConsumerWidget {
                     size: 18,
                     color: AppColors.primaryDark,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   Flexible(
                     child: Text(
                       country.name,
@@ -81,6 +81,7 @@ class CountrySelector extends ConsumerWidget {
                   ),
                   const Icon(
                     Icons.keyboard_arrow_down,
+                    size: 20,
                     color: AppColors.primaryDark,
                   ),
                 ],

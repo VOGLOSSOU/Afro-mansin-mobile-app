@@ -39,6 +39,7 @@ dependencies:
   shared_preferences: ^2.5.5
   dio: ^5.11.1
   just_audio: ^0.10.6
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:
@@ -65,6 +66,9 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/audio/fr/
+    - assets/audio/en/
+    - assets/audio/fon/
 
   # Polices embarquées (pas de téléchargement à l'exécution) — licence OFL, voir assets/fonts/.
   # Fraunces = titres uniquement ; NotoSans = tout le reste (et toujours les noms en langues locales).

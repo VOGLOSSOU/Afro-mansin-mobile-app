@@ -1,34 +1,60 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../catalogue/presentation/controllers/country_selection.dart';
-import '../../../catalogue/presentation/widgets/country_selector.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/audio/audio_guide_service.dart';
+import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/utils/app_info.dart';
 import '../../../../core/widgets/medical_disclaimer.dart';
-import '../widgets/home_entry_card.dart';
 import '../../../catalogue/domain/catalogue.dart';
 import '../../../catalogue/presentation/catalogue_routes.dart';
+import '../../../catalogue/presentation/controllers/country_selection.dart';
+import '../../../catalogue/presentation/widgets/country_selector.dart';
+import '../../../preferences/data/app_preferences.dart';
+import '../../../preferences/presentation/widgets/header_controls.dart';
+import '../widgets/home_entry_card.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ref.read(audioEnabledProvider)) {
+        final lang = ref.read(currentLanguageProvider);
+        final strings = AppStrings.of(lang);
+        ref.read(audioGuideProvider).playPrompt(
+          language: lang,
+          assetKey: AudioAssetKeys.homeIntro,
+          fallbackText: strings.homeIntroVoice,
+          enabled: true,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final country = ref.watch(selectedCountryProvider).asData?.value;
+    final lang = ref.watch(currentLanguageProvider);
+    final strings = AppStrings.of(lang);
+
     void open(CatalogueSection section) {
+      ref.read(audioGuideProvider).stop();
       if (country != null) {
         context.push(CatalogueRoutes.section(section));
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Choisissez un pays dès que la liste est disponible.',
-            ),
-          ),
+          SnackBar(content: Text(strings.chooseCountryPrompt)),
         );
       }
     }
@@ -47,8 +73,8 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Image.asset('assets/images/logo_symbol.png', height: 36),
-                const SizedBox(width: AppSpacing.sm),
+                Image.asset('assets/images/logo_symbol.png', height: 32),
+                const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
                     AppInfo.name,
@@ -57,35 +83,68 @@ class HomeScreen extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SpeakerToggleButton(),
+                const LanguageHeaderButton(),
                 const CountrySelector(),
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
-            Text('Que recherchez-vous ?', style: textTheme.headlineLarge),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    strings.homeHeading,
+                    style: textTheme.headlineLarge,
+                  ),
+                ),
+                IconButton(
+                  tooltip: strings.listenAgain,
+                  onPressed: () {
+                    ref.read(audioGuideProvider).playPrompt(
+                      language: lang,
+                      assetKey: AudioAssetKeys.homeIntro,
+                      fallbackText: strings.homeIntroVoice,
+                      enabled: true,
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.volume_up_rounded,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.lg),
-            _SearchBar(onTap: () => context.push(CatalogueRoutes.search)),
+            _SearchBar(
+              label: strings.searchPlaceholder,
+              onTap: () {
+                ref.read(audioGuideProvider).stop();
+                context.push(CatalogueRoutes.search);
+              },
+            ),
             const SizedBox(height: AppSpacing.xl),
             HomeEntryCard(
               icon: Icons.medical_services_outlined,
               color: AppColors.primary,
-              title: 'Maladie',
-              subtitle: 'Les plantes utilisées selon la maladie ou le symptôme',
+              title: strings.diseaseTitle,
+              subtitle: strings.diseaseSubtitle,
               onTap: () => open(CatalogueSection.maladies),
             ),
             const SizedBox(height: AppSpacing.md),
             HomeEntryCard(
               icon: Icons.health_and_safety_outlined,
               color: AppColors.danger,
-              title: 'Urgences',
-              subtitle: "Plantes et gestes en cas d'urgence",
+              title: strings.emergenciesTitle,
+              subtitle: strings.emergenciesSubtitle,
               onTap: () => open(CatalogueSection.urgences),
             ),
             const SizedBox(height: AppSpacing.md),
             HomeEntryCard(
               icon: Icons.spa_outlined,
               color: AppColors.secondary,
-              title: 'Vitamines',
-              subtitle: 'Les plantes riches en vitamines A, B, C, D',
+              title: strings.vitaminsTitle,
+              subtitle: strings.vitaminsSubtitle,
               onTap: () => open(CatalogueSection.vitamines),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -99,9 +158,10 @@ class HomeScreen extends ConsumerWidget {
 
 /// Ouvre la recherche locale dans le catalogue public.
 class _SearchBar extends StatelessWidget {
+  final String label;
   final VoidCallback onTap;
 
-  const _SearchBar({required this.onTap});
+  const _SearchBar({required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -124,11 +184,15 @@ class _SearchBar extends StatelessWidget {
             children: [
               const Icon(Icons.search_rounded, color: AppColors.textSecondary),
               const SizedBox(width: AppSpacing.md),
-              Text(
-                'Recherche',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+                ),
               ),
             ],
           ),

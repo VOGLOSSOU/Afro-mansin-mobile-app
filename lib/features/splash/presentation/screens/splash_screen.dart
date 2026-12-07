@@ -6,7 +6,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/app_info.dart';
-import '../../../onboarding/data/onboarding_repository.dart';
+import '../../../preferences/data/app_preferences.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -58,13 +58,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Future<void> _start() async {
     // Futur emplacement de la vérification de mise à jour forcée (guide §8).
     final results = await Future.wait([
-      ref.read(onboardingRepositoryProvider).hasSeenOnboarding(),
+      ref.read(appPreferencesProvider.notifier).ensureLoaded(),
       Future<void>.delayed(_minDisplay),
     ]);
     if (!mounted) return;
 
-    final hasSeenOnboarding = results.first as bool;
-    context.go(hasSeenOnboarding ? AppRoutes.home : AppRoutes.onboarding);
+    final prefs = results.first as AppPreferencesState;
+    if (prefs.language == null) {
+      context.go(AppRoutes.language);
+    } else if (!prefs.audioConfigured) {
+      context.go(AppRoutes.speakerSetup);
+    } else if (!prefs.onboardingSeen) {
+      context.go(AppRoutes.onboarding);
+    } else {
+      context.go(AppRoutes.home);
+    }
   }
 
   @override

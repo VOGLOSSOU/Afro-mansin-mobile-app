@@ -6,6 +6,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/api/public_api.dart';
 import '../../../../core/widgets/medical_disclaimer.dart';
+import '../../../preferences/presentation/widgets/header_controls.dart';
 import '../../domain/catalogue.dart';
 
 class CataloguePage extends StatelessWidget {
@@ -23,7 +24,13 @@ class CataloguePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), actions: actions),
+    appBar: AppBar(
+      title: Text(title),
+      actions: [
+        ...?actions,
+        const SpeakerToggleButton(),
+      ],
+    ),
     body: SafeArea(
       top: false,
       child: Column(
