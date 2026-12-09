@@ -5,9 +5,12 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/api/public_api.dart';
+import '../../../../core/audio/audio_widgets.dart';
 import '../../../../core/widgets/medical_disclaimer.dart';
+import '../../../preferences/data/app_preferences.dart';
 import '../../../preferences/presentation/widgets/header_controls.dart';
 import '../../domain/catalogue.dart';
+import '../catalogue_strings.dart';
 
 class CataloguePage extends StatelessWidget {
   const CataloguePage({
@@ -26,10 +29,7 @@ class CataloguePage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(title),
-      actions: [
-        ...?actions,
-        const SpeakerToggleButton(),
-      ],
+      actions: [...?actions, const SpeakerToggleButton()],
     ),
     body: SafeArea(
       top: false,
@@ -53,7 +53,7 @@ class CataloguePage extends StatelessWidget {
   );
 }
 
-class CatalogueAsync<T> extends StatelessWidget {
+class CatalogueAsync<T> extends ConsumerWidget {
   const CatalogueAsync({
     super.key,
     required this.value,
@@ -65,30 +65,28 @@ class CatalogueAsync<T> extends StatelessWidget {
   final Widget Function(T) builder;
 
   @override
-  Widget build(BuildContext context) => value.when(
-    skipLoadingOnRefresh: false,
-    loading: () => const Center(
-      child: CircularProgressIndicator(
-        semanticsLabel: 'Chargement du catalogue',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(catalogueStringsProvider);
+    return value.when(
+      skipLoadingOnRefresh: false,
+      loading: () => Center(
+        child: CircularProgressIndicator(semanticsLabel: strings.loading),
       ),
-    ),
-    error: (error, _) => CatalogueMessage(
-      icon: error is ApiFailure && error.isOffline
-          ? Icons.wifi_off_rounded
-          : Icons.cloud_off_rounded,
-      title: error is ApiFailure && error.isOffline
-          ? 'Pas de connexion internet'
-          : 'Contenu indisponible',
-      message: error is ApiFailure
-          ? error.message
-          : 'Impossible de charger ce contenu. Réessayez.',
-      action: retry,
-    ),
-    data: builder,
-  );
+      error: (error, _) {
+        final offline = error is ApiFailure && error.isOffline;
+        return CatalogueMessage(
+          icon: offline ? Icons.wifi_off_rounded : Icons.cloud_off_rounded,
+          title: offline ? strings.offlineTitle : strings.unavailableTitle,
+          message: strings.errorMessage(error),
+          action: retry,
+        );
+      },
+      data: builder,
+    );
+  }
 }
 
-class CatalogueMessage extends StatelessWidget {
+class CatalogueMessage extends ConsumerWidget {
   const CatalogueMessage({
     super.key,
     required this.title,
@@ -101,7 +99,7 @@ class CatalogueMessage extends StatelessWidget {
   final VoidCallback? action;
 
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context, WidgetRef ref) => Center(
     child: SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
@@ -125,7 +123,7 @@ class CatalogueMessage extends StatelessWidget {
             FilledButton.icon(
               onPressed: action,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Réessayer'),
+              label: Text(ref.watch(catalogueStringsProvider).retry),
             ),
           ],
         ],
@@ -135,7 +133,7 @@ class CatalogueMessage extends StatelessWidget {
 }
 
 /// Recherche locale dans une liste reçue ; aucun paramètre search non supporté.
-class CatalogueList<T> extends StatefulWidget {
+class CatalogueList<T> extends ConsumerStatefulWidget {
   const CatalogueList({
     super.key,
     required this.items,
@@ -154,10 +152,10 @@ class CatalogueList<T> extends StatefulWidget {
   final Future<void> Function() refresh;
 
   @override
-  State<CatalogueList<T>> createState() => _CatalogueListState<T>();
+  ConsumerState<CatalogueList<T>> createState() => _CatalogueListState<T>();
 }
 
-class _CatalogueListState<T> extends State<CatalogueList<T>> {
+class _CatalogueListState<T> extends ConsumerState<CatalogueList<T>> {
   String _query = '';
 
   @override
@@ -168,48 +166,54 @@ class _CatalogueListState<T> extends State<CatalogueList<T>> {
           (item) => normalizeSearch(widget.searchText(item)).contains(query),
         )
         .toList();
-    return RefreshIndicator(
-      onRefresh: widget.refresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          CatalogueHeading(title: widget.title, subtitle: widget.subtitle),
-          const SizedBox(height: AppSpacing.xl),
-          TextField(
-            onChanged: (value) => setState(() => _query = value),
-            decoration: InputDecoration(
-              labelText: widget.searchLabel,
-              prefixIcon: const Icon(Icons.search_rounded),
-              filled: true,
-              fillColor: AppColors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md),
+    final strings = ref.watch(catalogueStringsProvider);
+    // La consigne de la liste est lue à l'ouverture (parcours sans lecture).
+    return ScreenNarration(
+      text: widget.subtitle,
+      locale: strings.ttsLocale,
+      child: RefreshIndicator(
+        onRefresh: widget.refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            CatalogueHeading(title: widget.title, subtitle: widget.subtitle),
+            const SizedBox(height: AppSpacing.xl),
+            TextField(
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                labelText: widget.searchLabel,
+                prefixIcon: const Icon(Icons.search_rounded),
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            '${items.length} résultat${items.length == 1 ? '' : 's'}',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-              child: Text(
-                widget.items.isEmpty
-                    ? widget.emptyMessage
-                    : 'Aucun résultat pour cette recherche.',
-                style: Theme.of(context).textTheme.bodyLarge,
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              strings.resultsCount(items.length),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (items.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                child: Text(
+                  widget.items.isEmpty
+                      ? widget.emptyMessage
+                      : strings.noSearchResults,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
               ),
-            ),
-          for (final item in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: widget.itemBuilder(item),
-            ),
-        ],
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: widget.itemBuilder(item),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -276,12 +280,16 @@ class CatalogueTile extends StatelessWidget {
     this.scientificName,
     this.icon = Icons.eco_outlined,
     this.emergency = false,
+    this.speakTitle = true,
   });
   final String title;
   final String? subtitle, scientificName;
   final IconData icon;
   final bool emergency;
   final VoidCallback onTap;
+
+  /// Bouton 🔊 qui lit le titre (un nom venu de l'API, donc en français).
+  final bool speakTitle;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -318,7 +326,17 @@ class CatalogueTile extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            if (speakTitle)
+              Consumer(
+                builder: (context, ref, _) => SpeakButton(
+                  text: title,
+                  locale: catalogueContentLocale,
+                  tooltip:
+                      '${ref.watch(catalogueStringsProvider).listen} : $title',
+                ),
+              )
+            else
+              const SizedBox(width: AppSpacing.sm),
             const Icon(
               Icons.chevron_right_rounded,
               color: AppColors.textSecondary,
@@ -342,7 +360,7 @@ class PlantTile extends StatelessWidget {
   );
 }
 
-class CatalogueTextSection extends StatelessWidget {
+class CatalogueTextSection extends ConsumerWidget {
   const CatalogueTextSection({
     super.key,
     required this.title,
@@ -354,8 +372,14 @@ class CatalogueTextSection extends StatelessWidget {
   final String? text;
   final bool warning, showMissing;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (text == null && !showMissing) return const SizedBox.shrink();
+    final strings = ref.watch(catalogueStringsProvider);
+    // En français, le titre est lu avant le texte ; sinon seul le contenu
+    // (français) est lu, pour ne pas mélanger deux langues dans une même voix.
+    final spoken = strings.ttsLocale == catalogueContentLocale
+        ? '$title. $text'
+        : text;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       child: Container(
@@ -375,19 +399,62 @@ class CatalogueTextSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: warning ? AppColors.danger : null,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: warning ? AppColors.danger : null,
+                    ),
+                  ),
+                ),
+                if (text != null && spoken != null)
+                  SpeakButton(
+                    text: spoken,
+                    locale: catalogueContentLocale,
+                    tooltip: '${strings.listen} : $title',
+                    color: warning ? AppColors.danger : AppColors.accent,
+                  ),
+              ],
             ),
             const SizedBox(height: AppSpacing.sm),
             SelectableText(
-              text ?? 'Non renseigné',
+              text ?? strings.notProvided,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Signale que le contenu de l'API est en français quand l'interface ne l'est pas.
+class ContentLanguageNotice extends ConsumerWidget {
+  const ContentLanguageNotice({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notice = ref.watch(appStringsProvider).contentLanguageNotice;
+    if (notice == null) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.primarySurface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.translate_rounded, color: AppColors.primaryDark),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(notice, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
       ),
     );
   }

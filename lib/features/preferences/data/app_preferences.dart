@@ -65,7 +65,10 @@ class AppPreferencesRepository {
     } catch (_) {}
   }
 
-  Future<void> saveAudioEnabled(bool enabled, {bool markConfigured = true}) async {
+  Future<void> saveAudioEnabled(
+    bool enabled, {
+    bool markConfigured = true,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(audioEnabledKey, enabled);
@@ -163,10 +166,12 @@ class AppPreferencesController
 }
 
 final appPreferencesProvider =
-    StateNotifierProvider<AppPreferencesController, AsyncValue<AppPreferencesState>>(
-      (ref) => AppPreferencesController(
-        ref.watch(appPreferencesRepositoryProvider),
-      ),
+    StateNotifierProvider<
+      AppPreferencesController,
+      AsyncValue<AppPreferencesState>
+    >(
+      (ref) =>
+          AppPreferencesController(ref.watch(appPreferencesRepositoryProvider)),
     );
 
 final currentLanguageProvider = Provider<AppLanguage>((ref) {
@@ -178,6 +183,8 @@ final appStringsProvider = Provider<AppStrings>((ref) {
   return AppStrings.of(ref.watch(currentLanguageProvider));
 });
 
+/// Muet tant que les préférences ne sont pas chargées : on ne parle jamais
+/// avant de connaître le choix de l'utilisateur.
 final audioEnabledProvider = Provider<bool>((ref) {
-  return ref.watch(appPreferencesProvider).asData?.value.audioEnabled ?? true;
+  return ref.watch(appPreferencesProvider).asData?.value.audioEnabled ?? false;
 });

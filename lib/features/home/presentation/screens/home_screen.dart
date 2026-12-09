@@ -32,12 +32,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (ref.read(audioEnabledProvider)) {
         final lang = ref.read(currentLanguageProvider);
         final strings = AppStrings.of(lang);
-        ref.read(audioGuideProvider).playPrompt(
-          language: lang,
-          assetKey: AudioAssetKeys.homeIntro,
-          fallbackText: strings.homeIntroVoice,
-          enabled: true,
-        );
+        ref
+            .read(audioGuideProvider)
+            .playPrompt(
+              language: lang,
+              assetKey: AudioAssetKeys.homeIntro,
+              fallbackText: strings.homeIntroVoice,
+              enabled: true,
+            );
       }
     });
   }
@@ -53,9 +55,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (country != null) {
         context.push(CatalogueRoutes.section(section));
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(strings.chooseCountryPrompt)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(strings.chooseCountryPrompt)));
       }
     }
 
@@ -101,12 +103,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 IconButton(
                   tooltip: strings.listenAgain,
                   onPressed: () {
-                    ref.read(audioGuideProvider).playPrompt(
-                      language: lang,
-                      assetKey: AudioAssetKeys.homeIntro,
-                      fallbackText: strings.homeIntroVoice,
-                      enabled: true,
-                    );
+                    ref
+                        .read(audioGuideProvider)
+                        .playPrompt(
+                          language: lang,
+                          assetKey: AudioAssetKeys.homeIntro,
+                          fallbackText: strings.homeIntroVoice,
+                          enabled: true,
+                        );
                   },
                   icon: const Icon(
                     Icons.volume_up_rounded,
@@ -189,9 +193,9 @@ class _SearchBar extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ],

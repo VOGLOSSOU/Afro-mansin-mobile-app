@@ -1,11 +1,10 @@
 enum CatalogueSection {
-  maladies('maladies', 'Maladies'),
-  urgences('urgences', 'Urgences'),
-  vitamines('vitamines', 'Vitamines');
+  maladies('maladies'),
+  urgences('urgences'),
+  vitamines('vitamines');
 
-  const CatalogueSection(this.path, this.label);
+  const CatalogueSection(this.path);
   final String path;
-  final String label;
 
   static CatalogueSection fromPath(String? path) => values.firstWhere(
     (s) => s.path == path,

@@ -72,6 +72,10 @@ class AppStrings {
     required this.changeCountry,
     required this.shortDisclaimer,
     required this.chooseCountryPrompt,
+    required this.beforeUseTitle,
+    required this.emergencyNoticeTitle,
+    required this.emergencyNoticeText,
+    this.contentLanguageNotice,
   });
 
   final String chooseLanguageTitle;
@@ -104,6 +108,12 @@ class AppStrings {
   final String changeCountry;
   final String shortDisclaimer;
   final String chooseCountryPrompt;
+  final String beforeUseTitle;
+  final String emergencyNoticeTitle;
+  final String emergencyNoticeText;
+
+  /// Affiché sur les fiches quand le contenu de l'API n'est pas dans la langue choisie.
+  final String? contentLanguageNotice;
 
   static AppStrings of(AppLanguage lang) => switch (lang) {
     AppLanguage.fr => fr,
@@ -148,8 +158,12 @@ class AppStrings {
     changeCountry: 'Changer de pays',
     shortDisclaimer:
         'Informations à titre indicatif. Ne remplace pas un avis médical.',
-    chooseCountryPrompt:
-        'Choisissez un pays dès que la liste est disponible.',
+    chooseCountryPrompt: 'Choisissez un pays dès que la liste est disponible.',
+    beforeUseTitle: 'Avant toute utilisation',
+    emergencyNoticeTitle: 'En cas d’urgence',
+    emergencyNoticeText:
+        'Ces informations ne remplacent pas une prise en charge médicale. '
+        'En cas d’urgence, contactez les secours locaux.',
   );
 
   static const fon = AppStrings(
@@ -184,9 +198,16 @@ class AppStrings {
     vitaminsSubtitle: 'Atín e ɖó vitamines A, B, C, D lɛ',
     changeLanguage: 'Ɖyɔ gbè',
     changeCountry: 'Ɖyɔ tò',
-    shortDisclaimer:
-        'Nùkplɔnkplɔn kɛ́ɖɛ́ wɛ. É ɖó dotoyiyi tɛn mɛ ǎ.',
+    shortDisclaimer: 'Nùkplɔnkplɔn kɛ́ɖɛ́ wɛ. É ɖó dotoyiyi tɛn mɛ ǎ.',
     chooseCountryPrompt: 'Sɔ́ tò ɖé hwenu e wěmɛ ɔ́ ná tɔ́n é.',
+    // Avertissements médicaux : français tant qu'une traduction validée manque.
+    beforeUseTitle: 'Avant toute utilisation',
+    emergencyNoticeTitle: 'En cas d’urgence',
+    emergencyNoticeText:
+        'Ces informations ne remplacent pas une prise en charge médicale. '
+        'En cas d’urgence, contactez les secours locaux.',
+    contentLanguageNotice:
+        'Les fiches des plantes sont en français pour le moment.',
   );
 
   static const en = AppStrings(
@@ -210,8 +231,7 @@ class AppStrings {
         'and cannot replace one.',
     listenAgain: 'Listen again',
     startAction: 'Start',
-    fonDraftNotice:
-        'Fon: draft wording pending review by a native speaker.',
+    fonDraftNotice: 'Fon: draft wording pending review by a native speaker.',
     homeHeading: 'What are you looking for?',
     homeIntroVoice: 'Choose Disease, Emergencies, Vitamins, or tap Search.',
     searchPlaceholder: 'Search',
@@ -223,8 +243,14 @@ class AppStrings {
     vitaminsSubtitle: 'Plants rich in vitamins A, B, C, D',
     changeLanguage: 'Change language',
     changeCountry: 'Change country',
-    shortDisclaimer:
-        'For information only. Does not replace medical advice.',
+    shortDisclaimer: 'For information only. Does not replace medical advice.',
     chooseCountryPrompt: 'Choose a country as soon as the list loads.',
+    beforeUseTitle: 'Before any use',
+    emergencyNoticeTitle: 'In an emergency',
+    emergencyNoticeText:
+        'This information does not replace medical care. '
+        'In an emergency, call your local emergency services.',
+    contentLanguageNotice:
+        'Plant information is currently available in French only.',
   );
 }

@@ -63,10 +63,7 @@ class LanguageHeaderButton extends ConsumerWidget {
         ref.read(audioGuideProvider).stop();
         context.push('${AppRoutes.language}?modifier=true');
       },
-      icon: const Icon(
-        Icons.translate_rounded,
-        color: AppColors.primaryDark,
-      ),
+      icon: const Icon(Icons.translate_rounded, color: AppColors.primaryDark),
     );
   }
 }

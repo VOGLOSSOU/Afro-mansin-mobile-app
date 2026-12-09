@@ -44,12 +44,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final lang = ref.read(currentLanguageProvider);
     final strings = AppStrings.of(lang);
     final enabled = force || ref.read(audioEnabledProvider);
-    await ref.read(audioGuideProvider).playPrompt(
-      language: lang,
-      assetKey: AudioAssetKeys.safetyPhrase,
-      fallbackText: strings.safetyPhrase,
-      enabled: enabled,
-    );
+    await ref
+        .read(audioGuideProvider)
+        .playPrompt(
+          language: lang,
+          assetKey: AudioAssetKeys.safetyPhrase,
+          fallbackText: strings.safetyPhrase,
+          enabled: enabled,
+        );
   }
 
   Future<void> _finish() async {

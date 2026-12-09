@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/catalogue/domain/catalogue.dart';
 import '../../features/catalogue/presentation/catalogue_routes.dart';
+import '../../features/catalogue/presentation/catalogue_strings.dart';
 import '../../features/catalogue/presentation/screens/catalogue_screens.dart';
 import '../../features/catalogue/presentation/screens/plant_screen.dart';
 import '../../features/catalogue/presentation/widgets/catalogue_widgets.dart';
@@ -32,14 +33,19 @@ GoRouter createAppRouter({
   String initialLocation = AppRoutes.splash,
 }) => GoRouter(
   initialLocation: initialLocation,
-  errorBuilder: (context, state) => CataloguePage(
-    title: 'Page introuvable',
-    child: Center(
-      child: TextButton(
-        onPressed: () => context.go(AppRoutes.home),
-        child: const Text('Revenir à l’accueil'),
-      ),
-    ),
+  errorBuilder: (context, state) => Consumer(
+    builder: (context, ref, _) {
+      final strings = ref.watch(catalogueStringsProvider);
+      return CataloguePage(
+        title: strings.pageNotFound,
+        child: Center(
+          child: TextButton(
+            onPressed: () => context.go(AppRoutes.home),
+            child: Text(strings.backHome),
+          ),
+        ),
+      );
+    },
   ),
   routes: [
     GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
@@ -151,12 +157,17 @@ Widget _safePage(Widget Function() build) {
   try {
     return build();
   } on FormatException {
-    return const CataloguePage(
-      title: 'Lien invalide',
-      child: CatalogueMessage(
-        title: 'Contenu introuvable',
-        message: 'Revenez au catalogue pour choisir un contenu.',
-      ),
+    return Consumer(
+      builder: (context, ref, _) {
+        final strings = ref.watch(catalogueStringsProvider);
+        return CataloguePage(
+          title: strings.invalidLinkTitle,
+          child: CatalogueMessage(
+            title: strings.invalidContentTitle,
+            message: strings.invalidContentMessage,
+          ),
+        );
+      },
     );
   }
 }

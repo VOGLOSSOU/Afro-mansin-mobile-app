@@ -351,7 +351,9 @@ class _LanguageCard extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  zoomed ? Icons.volume_up_rounded : Icons.chevron_right_rounded,
+                  zoomed
+                      ? Icons.volume_up_rounded
+                      : Icons.chevron_right_rounded,
                   color: zoomed
                       ? AppColors.primary
                       : AppColors.textOnPrimary.withValues(alpha: 0.9),

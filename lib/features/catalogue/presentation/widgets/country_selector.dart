@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/catalogue.dart';
+import '../catalogue_strings.dart';
 import '../controllers/catalogue_providers.dart';
 import '../controllers/country_selection.dart';
 
@@ -12,6 +13,7 @@ class CountrySelector extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(selectedCountryProvider);
+    final strings = ref.watch(catalogueStringsProvider);
     return selected.when(
       loading: () => const Padding(
         padding: EdgeInsets.all(12),
@@ -22,27 +24,23 @@ class CountrySelector extends ConsumerWidget {
         ),
       ),
       error: (_, _) => IconButton(
-        tooltip: 'Réessayer de charger les pays',
+        tooltip: strings.retryCountries,
         onPressed: () => ref.read(countriesProvider.notifier).reload(),
         icon: const Icon(Icons.public_off),
       ),
       data: (country) {
-        if (country == null) return const Text('Aucun pays');
+        if (country == null) return Text(strings.noCountryShort);
         final countries = ref.watch(countriesProvider).asData!.value;
         return PopupMenuButton<Country>(
-          tooltip: 'Changer de pays',
+          tooltip: strings.changeCountry,
           onSelected: (value) async {
             final saved = await ref
                 .read(countryPreferenceProvider.notifier)
                 .select(value);
             if (!saved && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Le pays est sélectionné pour cette session. Votre choix n’a pas pu être mémorisé.',
-                  ),
-                ),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(strings.countryNotSaved)));
             }
           },
           itemBuilder: (_) => [
@@ -55,7 +53,7 @@ class CountrySelector extends ConsumerWidget {
           ],
           child: Semantics(
             button: true,
-            label: 'Pays sélectionné : ${country.name}. Changer de pays',
+            label: strings.selectedCountrySemantics(country.name),
             excludeSemantics: true,
             child: Container(
               constraints: const BoxConstraints(maxWidth: 118, minHeight: 48),

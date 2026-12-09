@@ -66,7 +66,9 @@ class MedicalNotice extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  emergency ? 'En cas d’urgence' : 'Avant toute utilisation',
+                  emergency
+                      ? strings.emergencyNoticeTitle
+                      : strings.beforeUseTitle,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: color,
                     fontWeight: FontWeight.w700,
@@ -75,7 +77,7 @@ class MedicalNotice extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   emergency
-                      ? 'Ces informations ne remplacent pas une prise en charge médicale. En cas d’urgence, contactez les secours locaux.'
+                      ? strings.emergencyNoticeText
                       : strings.safetyPhrase,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textPrimary,

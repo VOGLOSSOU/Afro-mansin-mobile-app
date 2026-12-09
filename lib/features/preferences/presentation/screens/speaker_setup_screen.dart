@@ -28,12 +28,14 @@ class _SpeakerSetupScreenState extends ConsumerState<SpeakerSetupScreen> {
   Future<void> _speakPrompt() async {
     final lang = ref.read(currentLanguageProvider);
     final strings = AppStrings.of(lang);
-    await ref.read(audioGuideProvider).playPrompt(
-      language: lang,
-      assetKey: AudioAssetKeys.speakerPrompt,
-      fallbackText: strings.speakerPromptVoice,
-      enabled: true,
-    );
+    await ref
+        .read(audioGuideProvider)
+        .playPrompt(
+          language: lang,
+          assetKey: AudioAssetKeys.speakerPrompt,
+          fallbackText: strings.speakerPromptVoice,
+          enabled: true,
+        );
   }
 
   Future<void> _chooseAudio(bool enabled) async {
@@ -150,7 +152,9 @@ class _SpeakerSetupScreenState extends ConsumerState<SpeakerSetupScreen> {
                               minimumSize: const Size.fromHeight(52),
                               side: const BorderSide(color: AppColors.border),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(AppRadius.md),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md,
+                                ),
                               ),
                             ),
                             icon: const Icon(

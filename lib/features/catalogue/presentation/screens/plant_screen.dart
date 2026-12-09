@@ -5,10 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../core/api/public_api.dart';
+import '../../../../core/audio/audio_widgets.dart';
 import '../../../../core/widgets/medical_disclaimer.dart';
 import '../../domain/catalogue.dart';
 import '../catalogue_routes.dart';
+import '../catalogue_strings.dart';
 import '../controllers/catalogue_providers.dart';
 import '../widgets/catalogue_widgets.dart';
 import '../widgets/plant_media.dart';
@@ -31,8 +32,9 @@ class PlantScreen extends ConsumerWidget {
     final recipeValue = recipeId == null
         ? null
         : ref.watch(recipeProvider(recipeId!));
+    final strings = ref.watch(catalogueStringsProvider);
     return CataloguePage(
-      title: 'Fiche plante',
+      title: strings.plantSheet,
       showDisclaimer: false,
       child: CatalogueAsync(
         value: ref.watch(provider),
@@ -53,9 +55,20 @@ class PlantScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              Text(
-                plant.name,
-                style: Theme.of(context).textTheme.headlineLarge,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      plant.name,
+                      style: Theme.of(context).textTheme.headlineLarge,
+                    ),
+                  ),
+                  SpeakButton(
+                    text: plant.name,
+                    locale: catalogueContentLocale,
+                    tooltip: '${strings.listen} : ${plant.name}',
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(plant.scientificName, style: AppTypography.scientificName),
@@ -65,44 +78,44 @@ class PlantScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               const SizedBox(height: AppSpacing.xl),
+              const ContentLanguageNotice(),
               CatalogueTextSection(
-                title: 'Attention',
+                title: strings.attention,
                 text: plant.warning,
                 warning: true,
               ),
               if (recipeId == null) const MedicalNotice(),
               PlantGallery(photos: plant.photos),
               if (fromVitamin)
-                const CatalogueTextSection(
-                  title: 'Plante source de vitamine',
-                  text:
-                      'Cette fiche décrit la plante. Aucune préparation ou posologie spécifique à la vitamine n’est renseignée.',
+                CatalogueTextSection(
+                  title: strings.vitaminSourceTitle,
+                  text: strings.vitaminSourceText,
                 ),
               _LocalNames(names: plant.localNames),
               CatalogueTextSection(
-                title: 'Description',
+                title: strings.description,
                 text: plant.description,
               ),
               CatalogueTextSection(
-                title: 'Répartition',
+                title: strings.distribution,
                 text: plant.distribution,
               ),
               CatalogueTextSection(
-                title: 'Reconnaître la plante',
+                title: strings.recognition,
                 text: plant.recognition,
               ),
               CatalogueTextSection(
-                title: 'Partie utile',
+                title: strings.usefulPart,
                 text: plant.usefulPart,
               ),
               CatalogueTextSection(
-                title: 'Contre-indications',
+                title: strings.contraindications,
                 text: plant.contraindications,
                 warning: true,
                 showMissing: true,
               ),
               CatalogueTextSection(
-                title: 'Effets indésirables connus',
+                title: strings.adverseEffects,
                 text: plant.adverseEffects,
                 warning: true,
                 showMissing: true,
@@ -114,7 +127,7 @@ class PlantScreen extends ConsumerWidget {
                   retry: () => ref.invalidate(recipeProvider(recipeId!)),
                 ),
               CatalogueTextSection(
-                title: 'Référence bibliographique',
+                title: strings.reference,
                 text: plant.reference,
               ),
               _OtherRecipes(
@@ -131,67 +144,69 @@ class PlantScreen extends ConsumerWidget {
   }
 }
 
-class _LocalNames extends StatelessWidget {
+class _LocalNames extends ConsumerWidget {
   const _LocalNames({required this.names});
   final List<LocalName> names;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Noms dans les langues',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        if (names.isEmpty) const Text('Aucun nom local renseigné.'),
-        for (final name in names)
-          Container(
-            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name.language,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      // Noto Sans pour tous les noms locaux, y compris les variantes multilignes.
-                      SelectableText(
-                        name.name,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    ],
-                  ),
-                ),
-                if (name.audioUrl != null && isMediaUrl(name.audioUrl!))
-                  NameAudioButton(
-                    key: ValueKey('${name.language}:${name.audioUrl}'),
-                    url: name.audioUrl!,
-                    language: name.language,
-                  ),
-              ],
-            ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(catalogueStringsProvider);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            strings.localNamesTitle,
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
-      ],
-    ),
-  );
+          const SizedBox(height: AppSpacing.md),
+          if (names.isEmpty) Text(strings.noLocalNames),
+          for (final name in names)
+            Container(
+              margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name.language,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(color: AppColors.textSecondary),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        // Noto Sans pour tous les noms locaux, y compris les variantes multilignes.
+                        SelectableText(
+                          name.name,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (name.audioUrl != null && isMediaUrl(name.audioUrl!))
+                    NameAudioButton(
+                      key: ValueKey('${name.language}:${name.audioUrl}'),
+                      url: name.audioUrl!,
+                      language: name.language,
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
-class _RecipeSection extends StatelessWidget {
+class _RecipeSection extends ConsumerWidget {
   const _RecipeSection({
     required this.value,
     required this.retry,
@@ -202,72 +217,68 @@ class _RecipeSection extends StatelessWidget {
   final int plantId;
 
   @override
-  Widget build(BuildContext context) => value.when(
-    skipLoadingOnRefresh: false,
-    loading: () => const Padding(
-      padding: EdgeInsets.all(AppSpacing.xl),
-      child: Center(
-        child: CircularProgressIndicator(
-          semanticsLabel: 'Chargement de la recette',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(catalogueStringsProvider);
+    return value.when(
+      skipLoadingOnRefresh: false,
+      loading: () => Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Center(
+          child: CircularProgressIndicator(
+            semanticsLabel: strings.recipeLoading,
+          ),
         ),
       ),
-    ),
-    error: (error, stack) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            error is ApiFailure
-                ? error.message
-                : 'La recette n’a pas pu être chargée.',
-          ),
-          TextButton.icon(
-            onPressed: retry,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Réessayer la recette'),
-          ),
-        ],
+      error: (error, stack) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(strings.errorMessage(error)),
+            TextButton.icon(
+              onPressed: retry,
+              icon: const Icon(Icons.refresh),
+              label: Text(strings.retryRecipe),
+            ),
+          ],
+        ),
       ),
-    ),
-    data: (recipe) {
-      if (recipe.plantId != plantId) {
-        return const CatalogueTextSection(
-          title: 'Recette indisponible',
-          text: 'Cette recette ne correspond pas à la plante consultée.',
+      data: (recipe) {
+        if (recipe.plantId != plantId) {
+          return CatalogueTextSection(
+            title: strings.recipeUnavailableTitle,
+            text: strings.recipeMismatch,
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CatalogueHeading(
+              title: strings.recipeTitle,
+              subtitle: recipe.condition?.name ?? strings.plantIndication,
+              emergency: recipe.condition?.isEmergency == true,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            MedicalNotice(emergency: recipe.condition?.isEmergency == true),
+            CatalogueTextSection(
+              title: strings.preparation,
+              text: recipe.preparation,
+              showMissing: true,
+            ),
+            CatalogueTextSection(
+              title: strings.dosage,
+              text: recipe.dosage,
+              showMissing: true,
+            ),
+            CatalogueTextSection(title: strings.dietRules, text: recipe.advice),
+          ],
         );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CatalogueHeading(
-            title: 'Recette',
-            subtitle: recipe.condition?.name ?? 'Indication de la plante',
-            emergency: recipe.condition?.isEmergency == true,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          MedicalNotice(emergency: recipe.condition?.isEmergency == true),
-          CatalogueTextSection(
-            title: 'Méthode de préparation',
-            text: recipe.preparation,
-            showMissing: true,
-          ),
-          CatalogueTextSection(
-            title: 'Posologie',
-            text: recipe.dosage,
-            showMissing: true,
-          ),
-          CatalogueTextSection(
-            title: 'Règles hygiéno-diététiques',
-            text: recipe.advice,
-          ),
-        ],
-      );
-    },
-  );
+      },
+    );
+  }
 }
 
-class _OtherRecipes extends StatelessWidget {
+class _OtherRecipes extends ConsumerWidget {
   const _OtherRecipes({
     required this.plant,
     required this.currentRecipeId,
@@ -279,7 +290,8 @@ class _OtherRecipes extends StatelessWidget {
   final bool fromVitamin;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(catalogueStringsProvider);
     final recipes = plant.recipes
         .where(
           (r) =>
@@ -291,7 +303,9 @@ class _OtherRecipes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          currentRecipeId == null ? 'Recettes par maladie' : 'Autres recettes',
+          currentRecipeId == null
+              ? strings.recipesByDisease
+              : strings.otherRecipes,
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -299,7 +313,7 @@ class _OtherRecipes extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
-              'Ces recettes concernent des maladies et ne constituent pas un mode d’emploi pour la vitamine.',
+              strings.vitaminRecipesNote,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
@@ -308,15 +322,15 @@ class _OtherRecipes extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.xl),
             child: Text(
               currentRecipeId == null
-                  ? 'Aucune recette renseignée pour cette plante.'
-                  : 'Aucune autre recette disponible pour cette plante.',
+                  ? strings.noRecipes
+                  : strings.noOtherRecipes,
             ),
           ),
         for (final recipe in recipes)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: CatalogueTile(
-              title: recipe.condition?.name ?? 'Consulter la recette',
+              title: recipe.condition?.name ?? strings.openRecipe,
               subtitle: recipe.condition?.countryName,
               emergency: recipe.condition?.isEmergency == true,
               onTap: () => context.push(

@@ -20,9 +20,14 @@ final publicApiProvider = Provider<PublicApi>((ref) {
 });
 
 class ApiFailure implements Exception {
-  const ApiFailure(this.message, {this.isOffline = false, this.statusCode});
+  const ApiFailure(
+    this.message, {
+    this.isOffline = false,
+    this.isTimeout = false,
+    this.statusCode,
+  });
   final String message;
-  final bool isOffline;
+  final bool isOffline, isTimeout;
   final int? statusCode;
 }
 
@@ -44,7 +49,10 @@ class PublicApi {
       if (error.type == DioExceptionType.connectionTimeout ||
           error.type == DioExceptionType.receiveTimeout ||
           error.type == DioExceptionType.sendTimeout) {
-        throw const ApiFailure('La connexion prend trop de temps. Réessayez.');
+        throw const ApiFailure(
+          'La connexion prend trop de temps. Réessayez.',
+          isTimeout: true,
+        );
       }
       final status = error.response?.statusCode;
       if (status == 404) {

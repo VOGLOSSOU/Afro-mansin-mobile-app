@@ -124,14 +124,36 @@ class AudioGuideService {
     if (language.supportsTtsFallback &&
         fallbackText != null &&
         fallbackText.trim().isNotEmpty) {
-      await _backend.speakTts(
-        fallbackText.trim(),
-        locale: language.ttsLocale!,
-      );
+      await _backend.speakTts(fallbackText.trim(), locale: language.ttsLocale!);
       return generation == _generation;
     }
 
     return false;
+  }
+
+  /// Lit un texte libre (contenu du catalogue, intro d'une liste) avec la voix
+  /// du téléphone. Le contenu de l'API est en français : l'appelant choisit [locale].
+  Future<bool> speakText(
+    String text, {
+    required String locale,
+    bool enabled = true,
+  }) async {
+    final trimmed = text.trim();
+    if (!enabled || trimmed.isEmpty) return false;
+    final generation = ++_generation;
+    await _backend.stopAll();
+    if (generation != _generation) return false;
+    await _backend.speakTts(trimmed, locale: locale);
+    return generation == _generation;
+  }
+
+  /// Numéro de la dernière lecture lancée, pour [stopIfCurrent].
+  int get generation => _generation;
+
+  /// Coupe la lecture seulement si aucune autre n'a été lancée depuis [generation]
+  /// (un écran qui se ferme ne coupe pas la narration de l'écran suivant).
+  Future<void> stopIfCurrent(int generation) async {
+    if (generation == _generation) await stop();
   }
 
   /// Coupe immédiatement toute narration en cours et invalide les séquences actives.
