@@ -1,10 +1,11 @@
 # Ama — application mobile
 
-Application mobile Flutter (Android + iOS) de **plantes médicinales africaines**. L'utilisateur
-retrouve le Bénin sélectionné par défaut, peut changer de pays dans le header, puis choisit
-une maladie, une urgence ou une vitamine et arrive sur la fiche d'une
-plante : noms en langues locales (fon, yoruba, adja, dendi…) avec audio, photos, recette,
-posologie et mises en garde. Le suivi post-utilisation à 48 h reste reporté et ne fait pas partie
+Application mobile Flutter (Android + iOS) de **plantes médicinales africaines**, pensée pour
+être utilisable sans savoir bien lire. Au premier lancement, l'utilisateur choisit sa langue
+(français, fɔngbè ou anglais) et active ou non le guidage audio. Il retrouve ensuite le Bénin
+sélectionné par défaut, peut changer de pays dans le header, puis choisit une maladie, une
+urgence ou une vitamine et arrive sur la fiche d'une plante : noms en langues locales (fon,
+yoruba, adja, dendi…) avec audio, photos, recette, posologie et mises en garde. Le suivi post-utilisation à 48 h reste reporté et ne fait pas partie
 des parcours actuellement intégrés.
 
 > Ce dépôt contient **uniquement l'app mobile**. Le backend, l'API et le serveur sont développés
@@ -22,10 +23,14 @@ techniques portent encore l'ancien nom.
 |---|---|
 | Splash screen (natif + Flutter, logo qui pulse ~6 s) | ✅ |
 | Typographie Fraunces + Noto Sans (embarquées) | ✅ |
-| Onboarding 3 pages (défilement, « Passer », affiché une seule fois) | ✅ |
-| Images plein écran de l'onboarding | ✅ `assets/images/onboarding_1-3.jpg` (originaux PNG dans `design/onboarding/`) |
+| Choix de la langue au premier lancement (FR / Fɔngbè / EN) | ✅ modifiable depuis le header |
+| Question « activer le haut-parleur ? » | ✅ bouton haut-parleur permanent dans le header |
+| Onboarding : une page avec la phrase de sécurité, lue à voix haute | ✅ image `assets/images/onboarding_3.jpg` (originaux PNG dans `design/onboarding/`) |
+| Interface traduite (accueil, onboarding, catalogue) | ✅ FR et EN ; fɔngbè partiel, voir [Langues et audio](#langues-et-audio) |
+| Guidage audio (consignes lues, bouton 🔊 sur les noms et les sections) | ✅ voix du téléphone en FR/EN ; mp3 fɔngbè à fournir |
 | Thème et charte graphique | ✅ |
 | Accueil Maladie / Urgences / Vitamines + recherche locale des plantes | ✅ relié aux parcours |
+| Texte narratif par plante (FR / fɔngbè) | ⏳ absent de l'API, à ajouter côté backend |
 | Pays global mémorisé → maladie/vitamine/urgence → fiche plante ou méthode | ✅ GET publics sur l’API Railway |
 | Noms locaux, photos et audio | ✅ champs absents gérés ; lecture HTTPS si une URL audio est renseignée |
 | Suivi à 48 h (notification locale + questionnaire) | Reporté |
@@ -42,7 +47,8 @@ flutter pub get
 flutter run
 ```
 
-Pour revoir l'onboarding après l'avoir terminé, désinstaller l'app ou effacer ses données.
+Pour revoir le premier lancement (langue, audio, onboarding), désinstaller l'app ou effacer ses
+données.
 
 ### API et parcours intégrés
 
@@ -106,17 +112,20 @@ hors-ligne sera ajouté une fois l'app stable. En attendant :
 lib/
 ├── main.dart                       # runApp immédiat + MaterialApp.router
 ├── app/
-│   ├── router/app_router.dart      # Splash, onboarding, accueil et parcours catalogue
+│   ├── router/app_router.dart      # Splash, langue, audio, onboarding, accueil, catalogue
 │   └── theme/                      # app_colors, app_spacing, app_typography, app_theme
 ├── core/
 │   ├── api/public_api.dart         # GET Dio publics, timeouts et erreurs
+│   ├── audio/                      # Service audio (mp3 puis voix du téléphone) + widgets 🔊
+│   ├── i18n/app_strings.dart       # Langues et textes d'accueil / onboarding / avertissements
 │   ├── utils/app_info.dart         # Nom de l'app, slogan, avertissement médical
 │   └── widgets/                    # medical_disclaimer (bas de chaque écran)
 └── features/
-    ├── splash/                     # Splash animé → onboarding ou accueil
-    ├── onboarding/                 # 3 pages + indicateur « déjà vu » (shared_preferences)
+    ├── splash/                     # Splash animé → première étape non faite, ou accueil
+    ├── preferences/                # Langue, audio, onboarding vu (shared_preferences)
+    ├── onboarding/                 # Page unique : phrase de sécurité lue à voix haute
     ├── home/                       # Entrées des trois parcours et recherche
-    └── catalogue/                  # Entités, repository, providers, listes et fiches
+    └── catalogue/                  # Entités, repository, providers, listes, fiches, textes FR/EN
 ```
 
 ### Dépendances
@@ -125,12 +134,47 @@ lib/
 |---|---|
 | `flutter_riverpod` ^2.6 | State management |
 | `go_router` | Navigation |
-| `shared_preferences` | Préférences locales (onboarding vu) |
+| `shared_preferences` | Préférences locales : langue, audio, onboarding vu, pays (identifiants seulement) |
 | `dio` | GET publics de l’API, timeouts et gestion des erreurs |
-| `just_audio` | Lecture des noms locaux quand audio_url est renseigné |
+| `just_audio` | Lecture des mp3 d'interface et des noms locaux quand audio_url est renseigné |
+| `flutter_tts` | Voix du téléphone en français et en anglais quand aucun mp3 n'existe |
+| `flutter_native_splash` (dev) | Génération du splash natif |
 
 Les polices ne passent pas par `google_fonts` : elles sont déclarées dans `pubspec.yaml`.
-| `flutter_native_splash` (dev) | Génération du splash natif |
+
+### Langues et audio
+
+Suite aux retours sur la première présentation, l'app guide l'utilisateur à la voix.
+
+**Premier lancement** : splash → choix de la langue → « activer le haut-parleur ? » → phrase de
+sécurité → accueil. Le splash reprend à la première étape non faite. Tant que les préférences ne
+sont pas chargées, l'app reste muette.
+
+**Textes**
+
+- Accueil, onboarding et avertissements : [lib/core/i18n/app_strings.dart](lib/core/i18n/app_strings.dart).
+- Catalogue : [catalogue_strings.dart](lib/features/catalogue/presentation/catalogue_strings.dart),
+  en français et en anglais.
+- **Fɔngbè** : l'accueil et l'onboarding ont un brouillon à faire valider par un locuteur natif.
+  Le catalogue et les avertissements médicaux restent en français en fɔngbè : on ne traduit pas
+  « Contre-indications » ou « Posologie » sans validation.
+- Le **contenu de l'API** (fiches, recettes) n'existe qu'en français. En anglais et en fɔngbè,
+  une note le signale sur les fiches.
+
+**Audio** ([lib/core/audio/](lib/core/audio/))
+
+1. Un mp3 enregistré dans `assets/audio/<langue>/` est toujours lu en priorité.
+2. Sinon, la voix du téléphone prend le relais, en français et en anglais seulement. Jamais en
+   fɔngbè : la prononciation serait incompréhensible.
+3. À l'ouverture d'une liste, sa consigne est lue si l'audio est activé.
+4. Chaque tuile, le nom de la plante et chaque section de fiche ont un bouton 🔊. Il marche même
+   audio coupé, puisque c'est un geste volontaire. Le contenu est lu avec la voix française.
+
+La liste des mp3 à enregistrer est dans [assets/audio/README.md](assets/audio/README.md).
+
+Sur Android 11+, `flutter_tts` a besoin de la déclaration `TTS_SERVICE` dans `<queries>` du
+`AndroidManifest.xml` (déjà en place). À vérifier sur un vrai téléphone : les tests ne passent
+pas par le moteur de synthèse.
 
 ---
 
@@ -239,12 +283,19 @@ Cible envisagée : `com.<domaine-du-client>.app`, à caler sur le nom de domaine
 | `ECHANTILLON_BASE APP EXCEL.xlsx` | Échantillon de données réelles (3 fiches plantes, constipation) |
 | [modele-donnees.md](modele-donnees.md) | Modèle de données déduit des deux sources ci-dessus. Côté app, il donne la forme attendue des entités `domain/`, pas un schéma à implémenter |
 | [FLUTTER_ARCHITECTURE_GUIDE.md](FLUTTER_ARCHITECTURE_GUIDE.md) | Règles d'architecture à respecter |
+| `design/prototype/prototype-retours-client.html` | Prototype web reçu avec les retours de la première présentation (langue, narration, fiches). Référence visuelle, pas une spécification |
 
 ## Points ouverts
 
 - **Catalogue** : contrat disponible dans [docs_api/api-client.md](docs_api/api-client.md) et intégré. Les appels mobiles sont publics, sans compte ni token admin.
 - **Hors-ligne** : reporté. Voir [Connexion internet requise](#connexion-internet-requise).
 - **Notifications et suivi** : reportés ; aucune permission ni promesse de rappel dans l’onboarding actuel.
+- **Fɔngbè** : relecture des textes existants et traduction du catalogue par un locuteur natif ;
+  enregistrement des 7 mp3 listés dans [assets/audio/README.md](assets/audio/README.md).
+- **Texte narratif des plantes** (FR / fɔngbè, présent dans le prototype) : champ à ajouter à
+  l'API côté backend.
+- **Accueil** : le prototype propose « Maladie / Plantes / Pays » ; l'app garde « Maladie /
+  Urgences / Vitamines ». À confirmer avec le client.
 - **Logo haute résolution** : pour l'icône de l'app et le splash natif.
 - **Nom définitif et identifiants** : à valider par le client avant publication (disponibilité
   stores, domaine, marque OAPI).

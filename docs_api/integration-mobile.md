@@ -1,6 +1,6 @@
 # Ama - Intégration du catalogue public
 
-Mise à jour : 18 octobre 2026.
+Mise à jour : 9 décembre 2026 (langues et guidage audio après les retours client).
 
 ## Navigation
 
@@ -14,6 +14,14 @@ Le pays global est sélectionnable dans le header de l’accueil et des listes. 
 
 Les routes principales sont /catalogue/maladies, /catalogue/urgences et /catalogue/vitamines. Les anciennes routes avec pays explicite restent compatibles.
 
+## Langue et audio dans le catalogue
+
+- Les textes d’interface du catalogue suivent la langue choisie (français ou anglais) via `catalogueStringsProvider`. En fɔngbè, ils restent en français tant qu’une traduction validée manque.
+- Les données de l’API ne sont pas traduites. En anglais et en fɔngbè, les fiches maladie, vitamine, méthode et plante affichent une note qui le signale.
+- Les messages d’erreur ne reprennent plus le texte de `ApiFailure` : ils sont choisis selon le type d’erreur (hors ligne, délai dépassé, 404, autre) dans la langue de l’utilisateur.
+- À l’ouverture d’une liste, sa consigne est lue si l’audio est activé. La lecture s’arrête quand on quitte l’écran.
+- Un bouton 🔊 lit le nom d’une tuile, le nom de la plante et chaque section de fiche, avec la voix française du téléphone puisque le contenu est en français.
+
 ## Organisation du code
 
 | Emplacement | Rôle |
@@ -21,6 +29,8 @@ Les routes principales sont /catalogue/maladies, /catalogue/urgences et /catalog
 | lib/core/api/public_api.dart | Client GET Dio, URL par environnement, délais et erreurs accessibles |
 | lib/features/catalogue/domain/ | Entités Dart sans parsing JSON ni dépendance Flutter |
 | lib/features/catalogue/data/ | Requêtes et parsing manuel des sorties de l’API |
+| lib/features/catalogue/presentation/catalogue_strings.dart | Textes d’interface du catalogue en français et en anglais, messages d’erreur |
+| lib/core/audio/ | Service audio (mp3 puis voix du téléphone), narration des écrans, boutons 🔊 |
 | lib/features/catalogue/presentation/controllers/ | Listes StateNotifier, détails FutureProvider avec cache mémoire de session |
 | lib/features/catalogue/presentation/screens/ | Pays, listes, maladie, vitamine, méthode, recherche et fiche plante |
 | lib/features/catalogue/presentation/widgets/ | États asynchrones, cartes, textes, galerie et audio |
@@ -48,9 +58,8 @@ Les éléments suivants restent hors périmètre : suivi à 48 h, notifications,
 
 ## Résultat de la validation dans cet environnement
 
+Validation du 9 décembre 2026 :
+
 - flutter analyze : aucune issue.
-- flutter test : 22 tests réussis, dont navigation complète des trois parcours, reprise réseau, liens invalides, pays global mémorisé et petit écran avec texte agrandi.
-- Contrôle complémentaire avec le nouveau repository sur l’API réelle : réussi pour les trois parcours, exclusivement en GET.
-- Captures de cinq écrans contrôlées au format téléphone.
-- Compilation native Android : tentée mais non terminée, car les téléchargements de l’outillage Gradle sont trop lents dans cet environnement. Le wrapper du projet est resté en version 8.14. Relancer flutter build appbundle --debug une fois l’outillage disponible.
-- Aucun appareil Android/iOS connecté lors de cette validation ; compilation iOS et lecture d’un média réel non vérifiées ici.
+- flutter test : 30 tests réussis. En plus des parcours, de la reprise réseau, des liens invalides, du pays mémorisé et du petit écran avec texte agrandi : premier lancement langue → audio → sécurité, catalogue en anglais, catalogue en fɔngbè avec la note de langue, narration muette quand l’audio est coupé, boutons 🔊 et service audio.
+- Non vérifié ici : la voix du téléphone sur un vrai appareil (Android 11+ et iOS), la lecture d’un média réel de l’API et la compilation native. Aucun appareil n’était connecté.
