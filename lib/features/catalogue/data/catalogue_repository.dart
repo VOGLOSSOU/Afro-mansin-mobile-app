@@ -26,7 +26,9 @@ class CatalogueRepository {
         '/maladies',
         query: {
           'id_contree': countryId,
-          // Ne jamais envoyer false : l'API convertit la chaîne "false" en true.
+          // Ne pas envoyer false tant que le correctif backend du 10/12/2026 n'est pas
+          // déployé partout : l'ancien serveur convertit "false" en true. Le filtre
+          // ci-dessous donne le bon résultat avec l'ancien comme avec le nouveau serveur.
           if (emergency) 'est_urgence': true,
         },
       ),
@@ -132,6 +134,10 @@ Recipe _recipe(Map<String, dynamic> j) => Recipe(
   preparation: _text(j['methode_preparation']),
   dosage: _text(j['posologie']),
   advice: _text(j['regles_hygieno_diet']),
+  // Champs ajoutés au backend le 10/12/2026 : absents d'un serveur plus ancien.
+  narrativeFr: _text(j['narratif_francais']),
+  narrativeFon: _text(j['narratif_fon']),
+  narrativeFonAudioUrl: _text(j['narratif_fon_audio_url']),
   plant: _nested(j['plante'], _plant),
   condition: _nested(j['maladie'], _condition),
 );

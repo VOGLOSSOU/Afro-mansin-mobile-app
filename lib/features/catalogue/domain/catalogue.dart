@@ -85,11 +85,20 @@ class Recipe {
     this.preparation,
     this.dosage,
     this.advice,
+    this.narrativeFr,
+    this.narrativeFon,
+    this.narrativeFonAudioUrl,
     this.plant,
     this.condition,
   });
   final int id, plantId, conditionId;
   final String? preparation, dosage, advice;
+
+  /// Texte continu lu à voix haute sur la fiche, propre à cette recette.
+  final String? narrativeFr, narrativeFon;
+
+  /// Enregistrement du narratif fon : le téléphone ne sait pas lire le fɔngbè.
+  final String? narrativeFonAudioUrl;
   final Plant? plant;
   final Condition? condition;
 }

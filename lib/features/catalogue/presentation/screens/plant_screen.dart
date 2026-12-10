@@ -6,10 +6,12 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/audio/audio_widgets.dart';
+import '../../../../core/i18n/app_strings.dart';
 import '../../../../core/widgets/medical_disclaimer.dart';
 import '../../domain/catalogue.dart';
 import '../catalogue_routes.dart';
 import '../catalogue_strings.dart';
+import '../../../preferences/data/app_preferences.dart';
 import '../controllers/catalogue_providers.dart';
 import '../widgets/catalogue_widgets.dart';
 import '../widgets/plant_media.dart';
@@ -192,10 +194,11 @@ class _LocalNames extends ConsumerWidget {
                     ),
                   ),
                   if (name.audioUrl != null && isMediaUrl(name.audioUrl!))
-                    NameAudioButton(
+                    RemoteAudioButton(
                       key: ValueKey('${name.language}:${name.audioUrl}'),
                       url: name.audioUrl!,
-                      language: name.language,
+                      playTooltip: strings.playName(name.language),
+                      pauseTooltip: strings.pauseName(name.language),
                     ),
                 ],
               ),
@@ -259,6 +262,7 @@ class _RecipeSection extends ConsumerWidget {
               emergency: recipe.condition?.isEmergency == true,
             ),
             const SizedBox(height: AppSpacing.lg),
+            _Narrative(recipe: recipe),
             MedicalNotice(emergency: recipe.condition?.isEmergency == true),
             CatalogueTextSection(
               title: strings.preparation,
@@ -274,6 +278,89 @@ class _RecipeSection extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Texte continu de la recette, à écouter plutôt qu'à lire.
+///
+/// - Français : lu automatiquement si l'audio est activé, et via le bouton 🔊.
+/// - Fɔngbè : texte fon affiché ; il ne s'écoute que si un enregistrement existe,
+///   car le téléphone ne sait pas lire le fɔngbè. Sans texte fon, on montre le français.
+/// - Anglais : le texte français, à la demande seulement (contenu non traduit).
+class _Narrative extends ConsumerWidget {
+  const _Narrative({required this.recipe});
+  final Recipe recipe;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(catalogueStringsProvider);
+    final language = ref.watch(currentLanguageProvider);
+    final fon = language == AppLanguage.fon ? recipe.narrativeFon : null;
+    final text = fon ?? recipe.narrativeFr;
+    if (text == null) return const SizedBox.shrink();
+
+    final fonAudio = recipe.narrativeFonAudioUrl;
+    final Widget? listenButton = fon != null
+        ? (fonAudio != null && isMediaUrl(fonAudio)
+              ? RemoteAudioButton(
+                  key: ValueKey(fonAudio),
+                  url: fonAudio,
+                  playTooltip: strings.listenFon,
+                  pauseTooltip: strings.pauseAudio,
+                )
+              : null)
+        : SpeakButton(
+            text: text,
+            locale: catalogueContentLocale,
+            tooltip: '${strings.listen} : ${strings.narrativeTitle}',
+          );
+
+    final box = Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.primarySurface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  strings.narrativeTitle,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              ?listenButton,
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          // Noto Sans (bodyLarge) : les caractères fon s'affichent correctement.
+          SelectableText(text, style: Theme.of(context).textTheme.bodyLarge),
+          if (fon != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              ref.watch(appStringsProvider).fonDraftNotice,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    // Lecture automatique seulement quand l'interface est en français.
+    if (language != AppLanguage.fr) return box;
+    return ScreenNarration(
+      key: ValueKey('narratif-${recipe.id}'),
+      text: text,
+      locale: catalogueContentLocale,
+      child: box,
     );
   }
 }

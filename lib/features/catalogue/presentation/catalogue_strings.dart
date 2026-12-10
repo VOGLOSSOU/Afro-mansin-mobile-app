@@ -120,6 +120,9 @@ abstract class CatalogueStrings {
   String get preparation;
   String get dosage;
   String get dietRules;
+  String get narrativeTitle;
+  String get listenFon;
+  String get pauseAudio;
   String get recipesByDisease;
   String get otherRecipes;
   String get vitaminRecipesNote;
@@ -345,6 +348,12 @@ class _CatalogueStringsFr extends CatalogueStrings {
   String get dosage => 'Posologie';
   @override
   String get dietRules => 'Règles hygiéno-diététiques';
+  @override
+  String get narrativeTitle => 'L’essentiel à écouter';
+  @override
+  String get listenFon => 'Écouter en fɔngbè';
+  @override
+  String get pauseAudio => 'Mettre en pause';
   @override
   String get recipesByDisease => 'Recettes par maladie';
   @override
@@ -582,6 +591,12 @@ class _CatalogueStringsEn extends CatalogueStrings {
   String get dosage => 'Dosage';
   @override
   String get dietRules => 'Hygiene and diet advice';
+  @override
+  String get narrativeTitle => 'Key points to listen to';
+  @override
+  String get listenFon => 'Listen in Fon';
+  @override
+  String get pauseAudio => 'Pause';
   @override
   String get recipesByDisease => 'Recipes by disease';
   @override

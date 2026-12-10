@@ -64,7 +64,9 @@ Le contenu exact des messages de conflit varie selon l’entité ; traiter d’a
 
 ## Particularité du filtre `est_urgence`
 
-Le DTO utilise actuellement `@Type(() => Boolean)`. Une chaîne non vide comme `"false"` est donc convertie en `true`. `?est_urgence=true` permet de demander les urgences, mais **ne pas utiliser `?est_urgence=false` pour les maladies ordinaires**. Pour ces dernières, charger `GET /maladies?id_contree=1` sans ce filtre puis garder les objets où `est_urgence === false` côté interface. Ce comportement décrit le code actuel ; il n’a pas été corrigé dans cette documentation.
+Corrigé le 10 décembre 2026 (effectif après le prochain déploiement) : le filtre accepte `true`/`1` et `false`/`0`, et refuse toute autre valeur avec une erreur 400. `?est_urgence=true` renvoie les urgences, `?est_urgence=false` les maladies ordinaires, et sans ce paramètre toutes les maladies du pays sont renvoyées.
+
+Avant cette correction, le DTO utilisait `@Type(() => Boolean)` et `"false"` était converti en `true`. Un client qui filtre encore `est_urgence === false` côté interface après `GET /maladies?id_contree=1` continue de fonctionner, avec l’ancienne et la nouvelle version du serveur. Le même correctif s’applique à `en_attente` sur `GET /suivis-utilisation`.
 
 ## Disponibilité
 
@@ -84,9 +86,9 @@ Ce contrôleur renvoie un état statique du processus ; il n’exécute pas de r
 
 ### Maladies → plantes → recette
 
-1. `GET /maladies?id_contree=1` : charger le catalogue du pays, puis filtrer côté client `est_urgence === false` si l’écran exclut les urgences.
+1. `GET /maladies?id_contree=1&est_urgence=false` : charger les maladies ordinaires du pays (voir la particularité du filtre ci-dessus pour les serveurs non mis à jour).
 2. `GET /maladies/1` : afficher `regles_hygiene`, les `indications` et leurs objets `plante`. Conserver l’`id_indication` choisi.
-3. `GET /indications/1` : obtenir la préparation, la posologie et les règles propres à cette recette, avec maladie et plante scalaires.
+3. `GET /indications/1` : obtenir la préparation, la posologie, les règles et le narratif propres à cette recette, avec maladie et plante scalaires.
 4. `GET /plantes/1` avec l’`id_plante` de cette indication : obtenir les photos, les noms locaux/langues et les autres indications.
 5. Composer l’écran avec la recette sélectionnée et la fiche plante. Les photos/noms ne sont pas imbriqués dans `GET /indications/1`.
 
@@ -217,6 +219,11 @@ Les objets « scalaires » ci-dessous contiennent uniquement les colonnes de l�
 | `methode_preparation` | chaîne | oui |
 | `posologie` | chaîne | oui |
 | `regles_hygieno_diet` | chaîne | oui |
+| `narratif_francais` | chaîne | oui |
+| `narratif_fon` | chaîne | oui |
+| `narratif_fon_audio_url` | chaîne (URL HTTPS) | oui |
+
+Les trois champs `narratif_*` (ajoutés le 10 décembre 2026) portent le texte continu lu à voix haute sur la fiche d’une recette. Il dépend du trio pays + maladie + plante, d’où sa place sur la recette. Le fɔngbè n’a pas de synthèse vocale sur les téléphones : `narratif_fon` s’affiche, et seul l’enregistrement `narratif_fon_audio_url` permet de l’écouter.
 
 ### Objet `IndicationMethode`
 
@@ -369,7 +376,7 @@ est_urgence vaut false si omis à la création. Nom non unique. Liste triée par
 | `GET /maladies` | public | Query : `id_contree`, `est_urgence` | 200 — tableau de `Maladie` avec relations de liste ci-dessous |
 | `GET /maladies/:id` | public | Chemin : `id` | 200 — un `Maladie` avec relations de détail ci-dessous ; 404 si absent |
 
-Tous les paramètres de chemin sont des entiers. Filtres : `id_contree` (entier), `est_urgence` (booléen converti, voir particularité ci-dessus).
+Tous les paramètres de chemin sont des entiers. Filtres : `id_contree` (entier), `est_urgence` (`true` ou `false`, voir particularité ci-dessus).
 
 Relations ajoutées à la liste : aucune.
 
@@ -761,7 +768,7 @@ Ces routes existent dans le code mais ne font pas partie des parcours à livrer 
 | Endpoint | Accès | Entrée | Sortie |
 |---|---|---|---|
 | `POST /suivis-utilisation` | public | Corps création ci-dessous | 201, SuiviUtilisation scalaire |
-| `GET /suivis-utilisation` | public | Query facultative `id_indication` entier, `en_attente` booléen converti | 200, tableau de SuiviUtilisation scalaires, date_consultation décroissante |
+| `GET /suivis-utilisation` | public | Query facultative `id_indication` entier, `en_attente` booléen (`true` ou `false`) | 200, tableau de SuiviUtilisation scalaires, date_consultation décroissante |
 | `GET /suivis-utilisation/:id` | public | id entier | 200, SuiviUtilisation + indication contenant maladie et plante scalaires ; 404 si absent |
 | `POST /suivis-utilisation/:id/repondre` | public | id entier + questionnaire ci-dessous | 201, SuiviUtilisation scalaire ; 404 si absent |
 | `DELETE /suivis-utilisation/:id` | admin JWT | id entier | 204 sans corps ; 401/404 selon le cas |
@@ -794,7 +801,7 @@ Ces routes existent dans le code mais ne font pas partie des parcours à livrer 
 {"a_utilise":false}
 ```
 
-La réponse renseigne automatiquement `date_reponse` à l’heure serveur. Aucun délai de 48 h n’est imposé ; répondre à nouveau met à jour les champs envoyés et l’horodatage. Le serveur n’impose pas de branche conditionnelle selon a_utilise. `en_attente=true` filtre date_reponse=null ; `en_attente=false` subit le même problème de conversion que est_urgence et ne permet pas de demander les réponses terminées.
+La réponse renseigne automatiquement `date_reponse` à l’heure serveur. Aucun délai de 48 h n’est imposé ; répondre à nouveau met à jour les champs envoyés et l’horodatage. Le serveur n’impose pas de branche conditionnelle selon a_utilise. `en_attente=true` filtre date_reponse=null ; `en_attente=false` renvoie les suivis déjà répondus (corrigé le 10 décembre 2026).
 
 ### Objet de sortie scalaire
 

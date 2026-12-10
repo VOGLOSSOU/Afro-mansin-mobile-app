@@ -164,6 +164,9 @@ du PDF, `type = autre` (ou nul) pour des photos supplémentaires libres.*
 | `methode_preparation` | texte + audio |
 | `posologie` | texte + audio |
 | `regles_hygieno_diet` | texte + audio |
+| `narratif_francais` | texte (lu par la voix du téléphone) |
+| `narratif_fon` | texte |
+| `narratif_fon_audio_url` | URL d'enregistrement |
 
 *Vu dans : porte la recette telle qu'affichée sur la fiche plante — spécifique au couple
 maladie/plante, d'où « Autres recettes » qui pointe vers d'autres lignes INDICATION de la même
@@ -294,6 +297,9 @@ classDiagram
         -String methodePreparation
         -String posologie
         -String reglesHygienoDiet
+        -String narratifFrancais
+        -String narratifFon
+        -String narratifFonAudioUrl
         +afficherMethodePreparation() String
         +afficherPosologie() String
         +listerAutresRecettes() List~Indication~
@@ -437,6 +443,9 @@ erDiagram
         text methode_preparation
         text posologie
         text regles_hygieno_diet
+        text narratif_francais
+        text narratif_fon
+        string narratif_fon_audio_url
     }
     INDICATION_METHODE {
         int id_maladie FK
@@ -477,7 +486,7 @@ Cardinalités en notation Merise `(min,max)`, lues côté entité indiquée dans
 | Recense | CONTREE (1,1) | MALADIE (0,n) | — | Une maladie est rattachée à un seul pays ; un pays liste 0 à n maladies. |
 | Propose | CONTREE (1,1) | VITAMINE (0,n) | — | Idem, pour le catalogue de vitamines par pays. |
 | Recense (méthode) | CONTREE (1,1) | METHODE (0,n) | — | Les méthodes d'urgence non végétales sont également scopées par pays. |
-| Traite (via INDICATION) | MALADIE (0,n) | PLANTE (0,n) | methode_preparation, posologie, regles_hygieno_diet | Association N,N portant la recette : une plante traite plusieurs maladies avec des recettes différentes, une maladie est traitée par plusieurs plantes. |
+| Traite (via INDICATION) | MALADIE (0,n) | PLANTE (0,n) | methode_preparation, posologie, regles_hygieno_diet, narratif_francais, narratif_fon, narratif_fon_audio_url | Association N,N portant la recette : une plante traite plusieurs maladies avec des recettes différentes, une maladie est traitée par plusieurs plantes. |
 | Soulage (via INDICATION_METHODE) | MALADIE (0,n) | METHODE (0,n) | description | Réservée aux maladies où `est_urgence = vrai` ; alternative à Traite quand la réponse n'est pas botanique. |
 | Source de (via SOURCE_VITAMINE) | VITAMINE (0,n) | PLANTE (0,n) | — | Pas de recette dédiée : réutilise directement la fiche PLANTE. |
 | Se nomme (via NOM_LOCAL) | PLANTE (1,n) | LANGUE (1,n) | nom_local, audio_url | Chaque plante a un nom (avec audio) dans chacune des langues actives — français inclus. |

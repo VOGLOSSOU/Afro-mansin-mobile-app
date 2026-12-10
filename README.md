@@ -30,7 +30,7 @@ techniques portent encore l'ancien nom.
 | Guidage audio (consignes lues, bouton 🔊 sur les noms et les sections) | ✅ voix du téléphone en FR/EN ; mp3 fɔngbè à fournir |
 | Thème et charte graphique | ✅ |
 | Accueil Maladie / Urgences / Vitamines + recherche locale des plantes | ✅ relié aux parcours |
-| Texte narratif par plante (FR / fɔngbè) | ⏳ absent de l'API, à ajouter côté backend |
+| Narratif de la recette (FR lu à voix haute, fɔngbè avec enregistrement) | ✅ dans l'app, le backend et l'admin ; actif après déploiement du backend |
 | Pays global mémorisé → maladie/vitamine/urgence → fiche plante ou méthode | ✅ GET publics sur l’API Railway |
 | Noms locaux, photos et audio | ✅ champs absents gérés ; lecture HTTPS si une URL audio est renseignée |
 | Suivi à 48 h (notification locale + questionnaire) | Reporté |
@@ -169,6 +169,10 @@ sont pas chargées, l'app reste muette.
 3. À l'ouverture d'une liste, sa consigne est lue si l'audio est activé.
 4. Chaque tuile, le nom de la plante et chaque section de fiche ont un bouton 🔊. Il marche même
    audio coupé, puisque c'est un geste volontaire. Le contenu est lu avec la voix française.
+5. Une recette peut avoir un **narratif** (champs `narratif_*` de l'API) : un texte continu qui
+   résume la fiche. En français, il est lu automatiquement à l'ouverture. En fɔngbè, le texte fon
+   s'affiche et s'écoute seulement via son enregistrement (`narratif_fon_audio_url`). En anglais,
+   le texte français s'affiche et se lit à la demande.
 
 La liste des mp3 à enregistrer est dans [assets/audio/README.md](assets/audio/README.md).
 
@@ -292,8 +296,8 @@ Cible envisagée : `com.<domaine-du-client>.app`, à caler sur le nom de domaine
 - **Notifications et suivi** : reportés ; aucune permission ni promesse de rappel dans l’onboarding actuel.
 - **Fɔngbè** : relecture des textes existants et traduction du catalogue par un locuteur natif ;
   enregistrement des 7 mp3 listés dans [assets/audio/README.md](assets/audio/README.md).
-- **Texte narratif des plantes** (FR / fɔngbè, présent dans le prototype) : champ à ajouter à
-  l'API côté backend.
+- **Narratif des recettes** : à saisir dans l'admin (français, fɔngbè validé, enregistrement fon)
+  une fois le backend déployé.
 - **Accueil** : le prototype propose « Maladie / Plantes / Pays » ; l'app garde « Maladie /
   Urgences / Vitamines ». À confirmer avec le client.
 - **Logo haute résolution** : pour l'icône de l'app et le splash natif.

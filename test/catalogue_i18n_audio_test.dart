@@ -134,8 +134,8 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.ensureVisible(find.byTooltip('Écouter : Posologie'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Écouter : Posologie'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Écouter : Posologie'));
       await tester.pump();
       expect(audio.spoken.last, (
         'Posologie. Boire un grand verre avant de se coucher',
@@ -144,6 +144,78 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  // Réponse enregistrée de production + champs narratif ajoutés au backend le 10/12/2026.
+  void addNarrative({bool fon = false}) {
+    final recipe = Map<String, dynamic>.from(
+      adapter.responses['/indications/1'] as Map,
+    );
+    recipe['narratif_francais'] = 'Le séné africain soulage la constipation.';
+    if (fon) {
+      recipe['narratif_fon'] = 'Agwema nyí atín ɖé.';
+      recipe['narratif_fon_audio_url'] = 'https://cdn.example.org/fon/1.mp3';
+    }
+    adapter.responses['/indications/1'] = recipe;
+  }
+
+  Future<void> openRecipe(WidgetTester tester, String disease) async {
+    await tapText(tester, disease);
+    await tapText(tester, 'Constipation');
+    await tapText(tester, 'Séné africain');
+  }
+
+  Future<void> scrollTo(WidgetTester tester, Finder finder) =>
+      tester.scrollUntilVisible(
+        finder,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+  testWidgets('Narratif FR : affiché et lu automatiquement', (tester) async {
+    addNarrative();
+    await start(tester, language: 'fr');
+    await openRecipe(tester, AppStrings.fr.diseaseTitle);
+    await scrollTo(tester, find.text('L’essentiel à écouter'));
+    expect(
+      find.text('Le séné africain soulage la constipation.'),
+      findsOneWidget,
+    );
+    expect(
+      audio.spoken,
+      contains(('Le séné africain soulage la constipation.', 'fr-FR')),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Narratif fɔngbè : texte fon et enregistrement, jamais de TTS', (
+    tester,
+  ) async {
+    addNarrative(fon: true);
+    await start(tester, language: 'fon');
+    await openRecipe(tester, AppStrings.fon.diseaseTitle);
+    await scrollTo(tester, find.text('Agwema nyí atín ɖé.'));
+    expect(
+      find.text('Le séné africain soulage la constipation.'),
+      findsNothing,
+    );
+    expect(find.byTooltip('Écouter en fɔngbè'), findsOneWidget);
+    expect(audio.spoken.where((s) => s.$1.contains('Agwema')), isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Narratif en anglais : texte français, pas de lecture auto', (
+    tester,
+  ) async {
+    addNarrative();
+    await start(tester, language: 'en');
+    await openRecipe(tester, AppStrings.en.diseaseTitle);
+    await scrollTo(tester, find.text('Key points to listen to'));
+    expect(
+      audio.spoken.where((s) => s.$1.contains('séné africain soulage')),
+      isEmpty,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   test(
     'speakText respecte enabled ; stopIfCurrent ne coupe que sa lecture',

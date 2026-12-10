@@ -21,6 +21,11 @@ Les routes principales sont /catalogue/maladies, /catalogue/urgences et /catalog
 - Les messages d’erreur ne reprennent plus le texte de `ApiFailure` : ils sont choisis selon le type d’erreur (hors ligne, délai dépassé, 404, autre) dans la langue de l’utilisateur.
 - À l’ouverture d’une liste, sa consigne est lue si l’audio est activé. La lecture s’arrête quand on quitte l’écran.
 - Un bouton 🔊 lit le nom d’une tuile, le nom de la plante et chaque section de fiche, avec la voix française du téléphone puisque le contenu est en français.
+- Le narratif d’une recette (`narratif_francais`, `narratif_fon`, `narratif_fon_audio_url` sur `GET /indications/:id`, ajoutés le 10 décembre 2026) s’affiche en tête de la recette. En français il est lu automatiquement si l’audio est activé ; en fɔngbè seul l’enregistrement est joué, jamais la synthèse vocale ; en anglais le texte français est lu à la demande. Un serveur sans ces champs n’affiche simplement pas la section.
+
+## Filtre des maladies ordinaires
+
+Le backend accepte `est_urgence=false` depuis le correctif du 10 décembre 2026. L’app continue pourtant de charger `GET /maladies?id_contree=…` sans ce paramètre puis de filtrer en mémoire : un serveur non encore déployé renverrait les urgences pour `false`, et le filtre local donne le bon résultat dans les deux cas. On pourra envoyer `est_urgence=false` une fois le déploiement confirmé.
 
 ## Organisation du code
 
@@ -61,5 +66,5 @@ Les éléments suivants restent hors périmètre : suivi à 48 h, notifications,
 Validation du 9 décembre 2026 :
 
 - flutter analyze : aucune issue.
-- flutter test : 30 tests réussis. En plus des parcours, de la reprise réseau, des liens invalides, du pays mémorisé et du petit écran avec texte agrandi : premier lancement langue → audio → sécurité, catalogue en anglais, catalogue en fɔngbè avec la note de langue, narration muette quand l’audio est coupé, boutons 🔊 et service audio.
+- flutter test : 33 tests réussis. En plus des parcours, de la reprise réseau, des liens invalides, du pays mémorisé et du petit écran avec texte agrandi : premier lancement langue → audio → sécurité, catalogue en anglais, catalogue en fɔngbè avec la note de langue, narration muette quand l’audio est coupé, boutons 🔊, service audio et narratif (lecture auto en français, enregistrement seul en fɔngbè, lecture à la demande en anglais).
 - Non vérifié ici : la voix du téléphone sur un vrai appareil (Android 11+ et iOS), la lecture d’un média réel de l’API et la compilation native. Aucun appareil n’était connecté.

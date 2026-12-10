@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/audio/audio_guide_service.dart';
 import '../../domain/catalogue.dart';
 import '../catalogue_strings.dart';
 
@@ -83,15 +84,21 @@ class PlantGallery extends ConsumerWidget {
   }
 }
 
+/// Lit un enregistrement distant (nom local, narratif fon).
 /// Le player est créé uniquement pour un audio renseigné, jamais au lancement.
-class NameAudioButton extends ConsumerStatefulWidget {
-  const NameAudioButton({super.key, required this.url, required this.language});
-  final String url, language;
+class RemoteAudioButton extends ConsumerStatefulWidget {
+  const RemoteAudioButton({
+    super.key,
+    required this.url,
+    required this.playTooltip,
+    required this.pauseTooltip,
+  });
+  final String url, playTooltip, pauseTooltip;
   @override
-  ConsumerState<NameAudioButton> createState() => _NameAudioButtonState();
+  ConsumerState<RemoteAudioButton> createState() => _RemoteAudioButtonState();
 }
 
-class _NameAudioButtonState extends ConsumerState<NameAudioButton> {
+class _RemoteAudioButtonState extends ConsumerState<RemoteAudioButton> {
   final _player = AudioPlayer();
   bool _loading = false;
   String? _loadedUrl;
@@ -104,6 +111,8 @@ class _NameAudioButtonState extends ConsumerState<NameAudioButton> {
       return;
     }
     setState(() => _loading = true);
+    // Une seule voix à la fois : coupe la narration du guide audio.
+    ref.read(audioGuideProvider).stop();
     try {
       if (_loadedUrl != widget.url) {
         await _player.setUrl(widget.url);
@@ -148,9 +157,7 @@ class _NameAudioButtonState extends ConsumerState<NameAudioButton> {
           snapshot.data?.playing == true &&
           snapshot.data?.processingState != ProcessingState.completed;
       return IconButton(
-        tooltip: playing
-            ? ref.watch(catalogueStringsProvider).pauseName(widget.language)
-            : ref.watch(catalogueStringsProvider).playName(widget.language),
+        tooltip: playing ? widget.pauseTooltip : widget.playTooltip,
         onPressed: _loading ? null : _toggle,
         color: AppColors.accent,
         icon: _loading
