@@ -29,6 +29,7 @@ class _VoiceConcernScreenState extends ConsumerState<VoiceConcernScreen> {
   late final VoiceInputService _voice;
   bool _listening = false;
   bool _micUnavailable = false;
+  bool _notUnderstood = false;
   String _submittedQuery = '';
   String? _lastAutoNavigatedQuery;
 
@@ -41,12 +42,14 @@ class _VoiceConcernScreenState extends ConsumerState<VoiceConcernScreen> {
       if (ref.read(audioEnabledProvider)) {
         final lang = ref.read(currentLanguageProvider);
         final strings = ref.read(catalogueStringsProvider);
-        ref.read(audioGuideProvider).playPrompt(
-          language: lang,
-          assetKey: AudioAssetKeys.voicePrompt,
-          fallbackText: strings.voicePrompt,
-          enabled: true,
-        );
+        ref
+            .read(audioGuideProvider)
+            .playPrompt(
+              language: lang,
+              assetKey: AudioAssetKeys.voicePrompt,
+              fallbackText: strings.voicePrompt,
+              enabled: true,
+            );
       }
     });
   }
@@ -71,6 +74,7 @@ class _VoiceConcernScreenState extends ConsumerState<VoiceConcernScreen> {
     setState(() {
       _listening = true;
       _micUnavailable = false;
+      _notUnderstood = false;
     });
 
     final lang = ref.read(currentLanguageProvider);
@@ -97,11 +101,13 @@ class _VoiceConcernScreenState extends ConsumerState<VoiceConcernScreen> {
           _applyQuery(_textController.text, allowAutoNavigate: true);
         }
       },
-      onError: (_) {
+      onError: (errorMessage) {
         if (!mounted) return;
+        final retryable = VoiceInputService.isRetryableError(errorMessage);
         setState(() {
           _listening = false;
-          _micUnavailable = true;
+          _micUnavailable = !retryable;
+          _notUnderstood = retryable;
         });
       },
     );
@@ -139,12 +145,14 @@ class _VoiceConcernScreenState extends ConsumerState<VoiceConcernScreen> {
       return;
     }
 
-    if (resolution.proposals.isEmpty && ref.read(audioEnabledProvider)) {
+    // Pas de voix du téléphone en fɔngbè : le message reste affiché à l'écran.
+    if (resolution.proposals.isEmpty &&
+        ref.read(audioEnabledProvider) &&
+        ref.read(currentLanguageProvider).supportsTtsFallback) {
       final strings = ref.read(catalogueStringsProvider);
-      ref.read(audioGuideProvider).speakText(
-        strings.voiceNoMatch,
-        locale: strings.ttsLocale,
-      );
+      ref
+          .read(audioGuideProvider)
+          .speakText(strings.voiceNoMatch, locale: strings.ttsLocale);
     }
   }
 
@@ -219,25 +227,31 @@ class _VoiceConcernScreenState extends ConsumerState<VoiceConcernScreen> {
                 ),
               _MicPanel(
                 listening: _listening,
-                prompt: _listening ? strings.voiceListening : strings.voicePrompt,
+                prompt: _listening
+                    ? strings.voiceListening
+                    : strings.voicePrompt,
                 hint: _listening ? strings.voiceTapToStop : null,
                 onTap: _toggleMic,
-                replayPrompt: () => ref.read(audioGuideProvider).playPrompt(
-                  language: language,
-                  assetKey: AudioAssetKeys.voicePrompt,
-                  fallbackText: strings.voicePrompt,
-                  enabled: true,
-                ),
+                replayPrompt: () => ref
+                    .read(audioGuideProvider)
+                    .playPrompt(
+                      language: language,
+                      assetKey: AudioAssetKeys.voicePrompt,
+                      fallbackText: strings.voicePrompt,
+                      enabled: true,
+                    ),
                 replayTooltip: strings.listen,
               ),
-              if (_micUnavailable) ...[
+              if (_micUnavailable || _notUnderstood) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  strings.voiceUnavailable,
+                  _micUnavailable
+                      ? strings.voiceUnavailable
+                      : strings.voiceNotUnderstood,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.secondary,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: AppColors.secondary),
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),
@@ -297,7 +311,8 @@ class _VoiceConcernScreenState extends ConsumerState<VoiceConcernScreen> {
                     ),
                   ),
               ],
-              if (_submittedQuery.isNotEmpty && resolution.proposals.isEmpty) ...[
+              if (_submittedQuery.isNotEmpty &&
+                  resolution.proposals.isEmpty) ...[
                 CatalogueMessage(
                   icon: Icons.search_off_rounded,
                   title: strings.noSearchResults,

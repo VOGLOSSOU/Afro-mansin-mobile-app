@@ -8,6 +8,7 @@ class ConcernProposal {
     required this.id,
     required this.title,
     required this.score,
+    this.directScore = 0,
     this.subtitle,
     this.countryId,
   });
@@ -16,15 +17,17 @@ class ConcernProposal {
   final int id;
   final String title;
   final int score;
+
+  /// Score obtenu avec les seuls mots dits et leurs formes fléchies
+  /// (« constipé », « brûlé »), sans les rapprochements vagues (« ventre »).
+  /// Seul ce score autorise une ouverture directe de la fiche.
+  final int directScore;
   final String? subtitle;
   final int? countryId;
 }
 
 class ConcernResolution {
-  const ConcernResolution({
-    required this.proposals,
-    this.directTarget,
-  });
+  const ConcernResolution({required this.proposals, this.directTarget});
 
   final List<ConcernProposal> proposals;
 
@@ -36,7 +39,11 @@ class ConcernMatcher {
   ConcernMatcher._();
 
   static String normalize(String input) {
-    var result = input.toLowerCase().trim();
+    // Les accents de ton saisis à part (ɔ + ◌́) ne doivent pas couper le mot.
+    var result = input
+        .toLowerCase()
+        .replaceAll(RegExp('[\u0300-\u036f]'), '')
+        .trim();
     const replacements = {
       'àâäáãå': 'a',
       'éèêëɛẹ': 'e',
@@ -53,10 +60,10 @@ class ConcernMatcher {
         result = result.replaceAll(entry.key[i], entry.value);
       }
     }
-    return result.replaceAll(RegExp(r"[^a-z0-9\s]"), ' ').replaceAll(
-      RegExp(r'\s+'),
-      ' ',
-    ).trim();
+    return result
+        .replaceAll(RegExp(r"[^a-z0-9\s]"), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 
   static const _stopWords = <String>{
@@ -106,39 +113,47 @@ class ConcernMatcher {
     'need',
   };
 
-  static const _symptomHints = <String, List<String>>{
-    'ventre': ['constipation'],
-    'digestion': ['constipation'],
-    'selles': ['constipation'],
-    'toilette': ['constipation'],
-    'toilettes': ['constipation'],
+  /// Formes du nom de la maladie elle-même : la personne nomme le problème,
+  /// une ouverture directe de la fiche est acceptable.
+  static const _inflections = <String, List<String>>{
     'constipe': ['constipation'],
     'constipee': ['constipation'],
-    'stomach': ['constipation'],
-    'belly': ['constipation'],
     'constipated': ['constipation'],
     'brule': ['brulure'],
     'brulee': ['brulure'],
     'bruler': ['brulure'],
     'brulures': ['brulure'],
-    'feu': ['brulure'],
-    'flamme': ['brulure'],
-    'bouillante': ['brulure'],
     'burn': ['brulure'],
     'burned': ['brulure'],
-    'scald': ['brulure'],
     'saigne': ['hemorragie'],
     'saignement': ['hemorragie'],
-    'sang': ['hemorragie'],
     'bleed': ['hemorragie'],
     'bleeding': ['hemorragie'],
     'tousse': ['toux'],
     'tousser': ['toux'],
     'cough': ['toux'],
+    'vitamin': ['vitamine'],
+  };
+
+  /// Rapprochements vagues : un symptôme peut avoir d'autres causes (un mal
+  /// de ventre n'est pas forcément une constipation). Ils ne servent qu'à
+  /// proposer des fiches, jamais à en ouvrir une directement.
+  static const _relatedHints = <String, List<String>>{
+    'ventre': ['constipation'],
+    'digestion': ['constipation'],
+    'selles': ['constipation'],
+    'toilette': ['constipation'],
+    'toilettes': ['constipation'],
+    'stomach': ['constipation'],
+    'belly': ['constipation'],
+    'feu': ['brulure'],
+    'flamme': ['brulure'],
+    'bouillante': ['brulure'],
+    'scald': ['brulure'],
+    'sang': ['hemorragie'],
     'fatigue': ['vitamine'],
     'carence': ['vitamine'],
     'immunite': ['vitamine'],
-    'vitamin': ['vitamine'],
     'orange': ['vitamine', 'oranger'],
   };
 
@@ -159,23 +174,43 @@ class ConcernMatcher {
         .where((w) => w.length >= 2 && !_stopWords.contains(w))
         .toList();
 
-    final expandedTerms = <String>{...tokens};
+    final directTerms = <String>{...tokens};
     for (final token in tokens) {
-      final hints = _symptomHints[token];
-      if (hints != null) expandedTerms.addAll(hints);
+      directTerms.addAll(_inflections[token] ?? const []);
+    }
+    final expandedTerms = <String>{...directTerms};
+    for (final token in tokens) {
+      expandedTerms.addAll(_relatedHints[token] ?? const []);
+    }
+
+    void scoreBoth(
+      List<String> primaryFields,
+      List<String> secondaryFields,
+      void Function(int score, int directScore) add,
+    ) {
+      final score = _scoreFields(
+        normalizedQuery: normalizedQuery,
+        terms: expandedTerms,
+        primaryFields: primaryFields,
+        secondaryFields: secondaryFields,
+      );
+      if (score < 45) return;
+      final directScore = _scoreFields(
+        normalizedQuery: normalizedQuery,
+        terms: directTerms,
+        primaryFields: primaryFields,
+        secondaryFields: secondaryFields,
+      );
+      add(score, directScore);
     }
 
     final proposals = <ConcernProposal>[];
 
     for (final condition in conditions) {
-      final score = _scoreFields(
-        normalizedQuery: normalizedQuery,
-        terms: expandedTerms,
-        primaryFields: [condition.name],
-        secondaryFields: [if (condition.hygiene != null) condition.hygiene!],
-      );
-      if (score >= 45) {
-        proposals.add(
+      scoreBoth(
+        [condition.name],
+        [if (condition.hygiene != null) condition.hygiene!],
+        (score, directScore) => proposals.add(
           ConcernProposal(
             kind: condition.isEmergency
                 ? ConcernKind.emergency
@@ -185,20 +220,17 @@ class ConcernMatcher {
             subtitle: condition.countryName,
             countryId: condition.countryId,
             score: score + (condition.isEmergency ? 5 : 0),
+            directScore: directScore,
           ),
-        );
-      }
+        ),
+      );
     }
 
     for (final vitamin in vitamins) {
-      final score = _scoreFields(
-        normalizedQuery: normalizedQuery,
-        terms: expandedTerms,
-        primaryFields: [vitamin.name],
-        secondaryFields: const [],
-      );
-      if (score >= 45) {
-        proposals.add(
+      scoreBoth(
+        [vitamin.name],
+        const [],
+        (score, directScore) => proposals.add(
           ConcernProposal(
             kind: ConcernKind.vitamin,
             id: vitamin.id,
@@ -206,25 +238,22 @@ class ConcernMatcher {
             subtitle: vitamin.countryName,
             countryId: vitamin.countryId,
             score: score,
+            directScore: directScore,
           ),
-        );
-      }
+        ),
+      );
     }
 
     for (final plant in plants) {
       final localNames = plant.localNames.map((n) => n.name).toList();
-      final score = _scoreFields(
-        normalizedQuery: normalizedQuery,
-        terms: expandedTerms,
-        primaryFields: [plant.name, ...localNames],
-        secondaryFields: [
+      scoreBoth(
+        [plant.name, ...localNames],
+        [
           plant.scientificName,
           if (plant.description != null) plant.description!,
           if (plant.usefulPart != null) plant.usefulPart!,
         ],
-      );
-      if (score >= 45) {
-        proposals.add(
+        (score, directScore) => proposals.add(
           ConcernProposal(
             kind: ConcernKind.plant,
             id: plant.id,
@@ -232,15 +261,16 @@ class ConcernMatcher {
             subtitle: plant.scientificName,
             countryId: countryId,
             score: score,
+            directScore: directScore,
           ),
-        );
-      }
+        ),
+      );
     }
 
     proposals.sort((a, b) => b.score.compareTo(a.score));
 
     ConcernProposal? directTarget;
-    if (proposals.length == 1 && proposals.first.score >= 70) {
+    if (proposals.length == 1 && proposals.first.directScore >= 70) {
       directTarget = proposals.first;
     }
 
@@ -262,7 +292,8 @@ class ConcernMatcher {
       if (normField == normalizedQuery) {
         best = best < 130 ? 130 : best;
       } else if (normField.contains(normalizedQuery) ||
-          (normalizedQuery.length >= 4 && normalizedQuery.contains(normField))) {
+          (normalizedQuery.length >= 4 &&
+              normalizedQuery.contains(normField))) {
         best = best < 105 ? 105 : best;
       }
 

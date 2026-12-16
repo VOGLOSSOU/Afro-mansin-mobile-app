@@ -15,10 +15,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'catalogue_test_support.dart';
 
 class _FakeVoiceBackend implements VoiceInputBackend {
-  _FakeVoiceBackend({this.available = true, this.scriptedText = ''});
+  _FakeVoiceBackend({
+    this.available = true,
+    this.scriptedText = '',
+    this.errorToEmit,
+  });
 
   final bool available;
   final String scriptedText;
+  final String? errorToEmit;
+  void Function(String errorMessage)? _onError;
   bool cancelled = false;
   bool stopped = false;
 
@@ -26,13 +32,20 @@ class _FakeVoiceBackend implements VoiceInputBackend {
   Future<bool> initialize({
     void Function(String status)? onStatus,
     void Function(String errorMessage)? onError,
-  }) async => available;
+  }) async {
+    _onError = onError;
+    return available;
+  }
 
   @override
   Future<void> startListening({
     required String localeId,
     required void Function(String words, bool isFinal) onResult,
   }) async {
+    if (errorToEmit != null) {
+      _onError?.call(errorToEmit!);
+      return;
+    }
     onResult(scriptedText, true);
   }
 
@@ -63,12 +76,7 @@ class _QuietAudioBackend implements AudioGuideBackend {
 void main() {
   group('ConcernMatcher', () {
     const conditions = [
-      Condition(
-        id: 1,
-        name: 'Constipation',
-        countryId: 1,
-        isEmergency: false,
-      ),
+      Condition(id: 1, name: 'Constipation', countryId: 1, isEmergency: false),
       Condition(
         id: 2,
         name: 'Brûlure thermique',
@@ -76,9 +84,7 @@ void main() {
         isEmergency: true,
       ),
     ];
-    const vitamins = [
-      Vitamin(id: 1, name: 'Vitamine C', countryId: 1),
-    ];
+    const vitamins = [Vitamin(id: 1, name: 'Vitamine C', countryId: 1)];
     const plants = [
       Plant(
         id: 1,
@@ -106,6 +112,34 @@ void main() {
       expect(result.directTarget, isNotNull);
       expect(result.directTarget!.kind, ConcernKind.disease);
       expect(result.directTarget!.title, 'Constipation');
+    });
+
+    test('un symptôme vague propose la fiche sans l’ouvrir directement', () {
+      final result = ConcernMatcher.resolve(
+        query: "j'ai mal au ventre",
+        conditions: conditions,
+        vitamins: vitamins,
+        plants: plants,
+        countryId: 1,
+      );
+
+      expect(result.proposals.map((p) => p.title), contains('Constipation'));
+      expect(result.directTarget, isNull);
+    });
+
+    test('les accents de ton saisis à part ne coupent pas le mot', () {
+      expect(ConcernMatcher.normalize('kpo\u0301ndo'), 'kpondo');
+      expect(ConcernMatcher.normalize('Ɖɔ\u0300kpɔ\u0301'), 'dokpo');
+    });
+
+    test('distingue « pas compris » de « micro indisponible »', () {
+      expect(VoiceInputService.isRetryableError('error_no_match'), isTrue);
+      expect(
+        VoiceInputService.isRetryableError('error_speech_timeout'),
+        isTrue,
+      );
+      expect(VoiceInputService.isRetryableError('error_permission'), isFalse);
+      expect(VoiceInputService.isRetryableError('listen_failed'), isFalse);
     });
 
     test('oriente directement sur une urgence en cas de brûlure', () {
@@ -251,6 +285,25 @@ void main() {
         expect(find.text(strings.voiceProposalsTitle), findsOneWidget);
         expect(find.text('Orange(r) doux'), findsOneWidget);
         expect(find.text('Vitamine C'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Phrase non comprise : invite à réessayer sans dire que le micro est indisponible',
+      (tester) async {
+        final voice = _FakeVoiceBackend(errorToEmit: 'error_no_match');
+        await startAtHome(tester, voice);
+
+        await tester.tap(find.byTooltip(AppStrings.fr.voiceSearchTooltip));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.mic_rounded));
+        await tester.pumpAndSettle();
+
+        final strings = CatalogueStrings.of(AppLanguage.fr);
+        expect(find.text(strings.voiceNotUnderstood), findsOneWidget);
+        expect(find.text(strings.voiceUnavailable), findsNothing);
+        expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

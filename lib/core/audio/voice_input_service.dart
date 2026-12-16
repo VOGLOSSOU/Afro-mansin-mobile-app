@@ -85,6 +85,17 @@ class PlatformVoiceInputBackend implements VoiceInputBackend {
 class VoiceInputService {
   VoiceInputService(this._backend);
 
+  /// Erreurs où le micro marche mais la phrase n'a pas été comprise
+  /// (silence, bruit, reconnaisseur occupé) : il suffit de réessayer.
+  /// Les autres (permission refusée, pas de micro, pas de service de
+  /// reconnaissance, réseau) rendent la dictée indisponible.
+  static bool isRetryableError(String errorMessage) => const {
+    'error_no_match',
+    'error_speech_timeout',
+    'error_busy',
+    'error_recognizer_busy',
+  }.contains(errorMessage);
+
   final VoiceInputBackend _backend;
 
   Future<bool> start({

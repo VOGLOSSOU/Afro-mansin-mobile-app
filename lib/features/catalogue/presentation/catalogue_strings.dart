@@ -156,6 +156,7 @@ abstract class CatalogueStrings {
   String get voiceProposalsTitle;
   String get voiceNoMatch;
   String get voiceUnavailable;
+  String get voiceNotUnderstood;
   String get voiceFonNotice;
   String get voiceKindEmergency;
   String get voiceKindDisease;
@@ -440,6 +441,9 @@ class _CatalogueStringsFr extends CatalogueStrings {
   String get voiceUnavailable =>
       'Micro indisponible. Vous pouvez saisir votre préoccupation ci-dessous.';
   @override
+  String get voiceNotUnderstood =>
+      'Je n’ai pas bien entendu. Touchez le micro et réessayez, ou écrivez ci-dessous.';
+  @override
   String get voiceFonNotice =>
       'La dictée vocale du téléphone comprend le français et les noms locaux courants ; le fɔngbè complet arrivera avec le serveur vocal.';
   @override
@@ -714,6 +718,9 @@ class _CatalogueStringsEn extends CatalogueStrings {
   @override
   String get voiceUnavailable =>
       'Microphone unavailable. You can type your concern below.';
+  @override
+  String get voiceNotUnderstood =>
+      'I didn’t catch that. Tap the microphone and try again, or type below.';
   @override
   String get voiceFonNotice =>
       'Phone voice input recognises French and common local names; full Fon voice support will come with the voice server.';
