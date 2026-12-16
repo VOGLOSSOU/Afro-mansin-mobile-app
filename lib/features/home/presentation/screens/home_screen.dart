@@ -120,12 +120,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            _SearchBar(
-              label: strings.searchPlaceholder,
-              onTap: () {
-                ref.read(audioGuideProvider).stop();
-                context.push(CatalogueRoutes.search);
-              },
+            Row(
+              children: [
+                Expanded(
+                  child: _SearchBar(
+                    label: strings.searchPlaceholder,
+                    onTap: () {
+                      ref.read(audioGuideProvider).stop();
+                      context.push(CatalogueRoutes.search);
+                    },
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                _VoiceShortcutButton(
+                  tooltip: strings.voiceSearchTooltip,
+                  onTap: () {
+                    ref.read(audioGuideProvider).stop();
+                    context.push(CatalogueRoutes.voice);
+                  },
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.xl),
             HomeEntryCard(
@@ -199,6 +213,37 @@ class _SearchBar extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VoiceShortcutButton extends StatelessWidget {
+  const _VoiceShortcutButton({required this.tooltip, required this.onTap});
+
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: const SizedBox(
+            width: 54,
+            height: 54,
+            child: Icon(
+              Icons.mic_rounded,
+              color: AppColors.textOnPrimary,
+              size: 26,
+            ),
           ),
         ),
       ),

@@ -30,6 +30,7 @@ techniques portent encore l'ancien nom.
 | Guidage audio (consignes lues, bouton 🔊 sur les noms et les sections) | ✅ voix du téléphone en FR/EN ; mp3 fɔngbè à fournir |
 | Thème et charte graphique | ✅ |
 | Accueil Maladie / Urgences / Vitamines + recherche locale des plantes | ✅ relié aux parcours |
+| Entrée vocale (micro → orientation directe ou propositions) | ✅ dictée FR/EN + saisie de secours ; fɔngbè complet à prévoir côté serveur |
 | Narratif de la recette (FR lu à voix haute, fɔngbè avec enregistrement) | ✅ dans l'app, le backend et l'admin ; actif après déploiement du backend |
 | Pays global mémorisé → maladie/vitamine/urgence → fiche plante ou méthode | ✅ GET publics sur l’API Railway |
 | Noms locaux, photos et audio | ✅ champs absents gérés ; lecture HTTPS si une URL audio est renseignée |
@@ -138,6 +139,7 @@ lib/
 | `dio` | GET publics de l’API, timeouts et gestion des erreurs |
 | `just_audio` | Lecture des mp3 d'interface et des noms locaux quand audio_url est renseigné |
 | `flutter_tts` | Voix du téléphone en français et en anglais quand aucun mp3 n'existe |
+| `speech_to_text` | Reconnaissance vocale pour l'entrée « dire votre préoccupation » (FR/EN) |
 | `flutter_native_splash` (dev) | Génération du splash natif |
 
 Les polices ne passent pas par `google_fonts` : elles sont déclarées dans `pubspec.yaml`.

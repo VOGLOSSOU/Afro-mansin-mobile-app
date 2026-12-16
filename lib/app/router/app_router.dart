@@ -7,6 +7,7 @@ import '../../features/catalogue/presentation/catalogue_routes.dart';
 import '../../features/catalogue/presentation/catalogue_strings.dart';
 import '../../features/catalogue/presentation/screens/catalogue_screens.dart';
 import '../../features/catalogue/presentation/screens/plant_screen.dart';
+import '../../features/catalogue/presentation/screens/voice_concern_screen.dart';
 import '../../features/catalogue/presentation/widgets/catalogue_widgets.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -67,6 +68,10 @@ GoRouter createAppRouter({
     GoRoute(
       path: CatalogueRoutes.search,
       builder: (_, _) => const PlantSearchScreen(),
+    ),
+    GoRoute(
+      path: CatalogueRoutes.voice,
+      builder: (_, _) => const VoiceConcernScreen(),
     ),
     GoRoute(
       path: '/catalogue/:section',

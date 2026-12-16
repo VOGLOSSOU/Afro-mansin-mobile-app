@@ -95,3 +95,38 @@ final methodProvider = FutureProvider.autoDispose
           .watch(catalogueRepositoryProvider)
           .method(query.conditionId, query.methodId);
     });
+
+class VoiceCatalogueSnapshot {
+  const VoiceCatalogueSnapshot({
+    required this.conditions,
+    required this.vitamins,
+    required this.plants,
+  });
+
+  final List<Condition> conditions;
+  final List<Vitamin> vitamins;
+  final List<Plant> plants;
+}
+
+final voiceCatalogueProvider = FutureProvider.autoDispose
+    .family<VoiceCatalogueSnapshot, int?>((ref, countryId) async {
+      ref.keepAlive();
+      final repository = ref.watch(catalogueRepositoryProvider);
+      if (countryId == null || countryId <= 0) {
+        return VoiceCatalogueSnapshot(
+          conditions: const [],
+          vitamins: const [],
+          plants: await repository.plants(),
+        );
+      }
+      final results = await Future.wait([
+        repository.allConditions(countryId),
+        repository.vitamins(countryId),
+        repository.plants(),
+      ]);
+      return VoiceCatalogueSnapshot(
+        conditions: results[0] as List<Condition>,
+        vitamins: results[1] as List<Vitamin>,
+        plants: results[2] as List<Plant>,
+      );
+    });

@@ -20,3 +20,4 @@ L'application lit **en priorité** le fichier `.mp3` correspondant s'il est pré
 | `speaker_prompt.mp3` | Question audio juste après la langue | 3–4 s | « Voulez-vous activer le haut-parleur pour écouter les conseils ? » |
 | `safety_phrase.mp3` | Phrase de sécurité (onboarding) | 6–8 s | « Les conseils contenus dans cette application ne représentent aucunement une consultation médicale et ne peuvent pas se substituer à elle. » |
 | `home_intro.mp3` | Accueil (Maladie / Urgences / Vitamines) | 3–4 s | « Choisissez Maladie, Urgences, Vitamines, ou touchez Recherche. » |
+| `voice_prompt.mp3` | Invite du bouton micro (recherche vocale) | 2–3 s | « Touchez le micro et dites votre problème ou le nom d'une plante. » |

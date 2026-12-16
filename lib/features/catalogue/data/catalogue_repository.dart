@@ -38,6 +38,10 @@ class CatalogueRepository {
         .toList();
   }
 
+  Future<List<Condition>> allConditions(int countryId) async => _objects(
+    await _api.get('/maladies', query: {'id_contree': countryId}),
+  ).map(_condition).where((c) => c.countryId == countryId).toList();
+
   Future<List<Vitamin>> vitamins(int countryId) async => _objects(
     await _api.get('/vitamines', query: {'id_contree': countryId}),
   ).map(_vitamin).where((v) => v.countryId == countryId).toList();

@@ -19,6 +19,10 @@ enum AppLanguage {
   /// enregistrements audio doivent être joués pour le Fongbe.
   bool get supportsTtsFallback => ttsLocale != null;
 
+  /// Locale de reconnaissance vocale : FR ou EN (le téléphone ne transcrit pas
+  /// le fɔngbè, donc repli fr_FR pour noms propres/mots courants).
+  String get speechLocale => this == en ? 'en_US' : 'fr_FR';
+
   static AppLanguage? fromCode(String? code) {
     for (final lang in values) {
       if (lang.code == code) return lang;
@@ -38,6 +42,7 @@ class AudioAssetKeys {
   static const speakerPrompt = 'speaker_prompt';
   static const safetyPhrase = 'safety_phrase';
   static const homeIntro = 'home_intro';
+  static const voicePrompt = 'voice_prompt';
 }
 
 class AppStrings {
@@ -62,6 +67,7 @@ class AppStrings {
     required this.homeHeading,
     required this.homeIntroVoice,
     required this.searchPlaceholder,
+    required this.voiceSearchTooltip,
     required this.diseaseTitle,
     required this.diseaseSubtitle,
     required this.emergenciesTitle,
@@ -98,6 +104,7 @@ class AppStrings {
   final String homeHeading;
   final String homeIntroVoice;
   final String searchPlaceholder;
+  final String voiceSearchTooltip;
   final String diseaseTitle;
   final String diseaseSubtitle;
   final String emergenciesTitle;
@@ -148,6 +155,7 @@ class AppStrings {
     homeIntroVoice:
         'Choisissez Maladie, Urgences, Vitamines, ou touchez Recherche.',
     searchPlaceholder: 'Recherche',
+    voiceSearchTooltip: 'Dire votre préoccupation au micro',
     diseaseTitle: 'Maladie',
     diseaseSubtitle: 'Les plantes utilisées selon la maladie ou le symptôme',
     emergenciesTitle: 'Urgences',
@@ -190,6 +198,7 @@ class AppStrings {
     homeHeading: 'Etɛ a jló na dín ?',
     homeIntroVoice: 'Sɔ́ Azɔn, Alɔgɔ̌nɔ-xó, alǒ Vitamines.',
     searchPlaceholder: 'Dín',
+    voiceSearchTooltip: 'Ɖɔ nǔ e ɖò tɛn we é ɖò mǐklo mɛ',
     diseaseTitle: 'Azɔn',
     diseaseSubtitle: 'Atín e è nɔ zán dó gbɔ azɔn lɛ',
     emergenciesTitle: 'Urgences',
@@ -235,6 +244,7 @@ class AppStrings {
     homeHeading: 'What are you looking for?',
     homeIntroVoice: 'Choose Disease, Emergencies, Vitamins, or tap Search.',
     searchPlaceholder: 'Search',
+    voiceSearchTooltip: 'Speak your concern',
     diseaseTitle: 'Disease',
     diseaseSubtitle: 'Plants used by disease or symptom',
     emergenciesTitle: 'Emergencies',

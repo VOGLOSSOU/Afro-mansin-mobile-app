@@ -4,6 +4,7 @@ import '../domain/catalogue.dart';
 class CatalogueRoutes {
   CatalogueRoutes._();
   static const search = '/catalogue/recherche';
+  static const voice = '/catalogue/ecoute';
   static String section(CatalogueSection section) =>
       '/catalogue/${section.path}';
   static String countries(CatalogueSection section) =>

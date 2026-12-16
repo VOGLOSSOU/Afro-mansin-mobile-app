@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/medical_disclaimer.dart';
 import '../../domain/catalogue.dart';
@@ -392,6 +393,13 @@ class PlantSearchScreen extends ConsumerWidget {
     final strings = ref.watch(catalogueStringsProvider);
     return CataloguePage(
       title: strings.searchTitle,
+      actions: [
+        IconButton(
+          tooltip: strings.voiceTitle,
+          onPressed: () => context.push(CatalogueRoutes.voice),
+          icon: const Icon(Icons.mic_rounded, color: AppColors.primaryDark),
+        ),
+      ],
       child: CatalogueAsync(
         value: ref.watch(plantsProvider),
         retry: () => ref.read(plantsProvider.notifier).reload(),

@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="afro_mansin"
         android:name="${applicationName}"
@@ -45,6 +46,10 @@
         <!-- Android 11+ : sans cette déclaration, flutter_tts ne voit aucun moteur de synthèse vocale. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- Android 11+ : reconnaissance vocale pour speech_to_text. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>

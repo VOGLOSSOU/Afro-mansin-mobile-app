@@ -146,6 +146,22 @@ abstract class CatalogueStrings {
   String get invalidContentTitle;
   String get invalidContentMessage;
 
+  // Recherche vocale
+  String get voiceTitle;
+  String get voicePrompt;
+  String get voiceListening;
+  String get voiceTapToStop;
+  String get voiceInputLabel;
+  String get voiceSearchAction;
+  String get voiceProposalsTitle;
+  String get voiceNoMatch;
+  String get voiceUnavailable;
+  String get voiceFonNotice;
+  String get voiceKindEmergency;
+  String get voiceKindDisease;
+  String get voiceKindVitamin;
+  String get voiceKindPlant;
+
   /// Message d'erreur affichable, sans détail technique, dans la langue choisie.
   String errorMessage(Object error) {
     if (error is ApiFailure) {
@@ -401,6 +417,39 @@ class _CatalogueStringsFr extends CatalogueStrings {
   @override
   String get invalidContentMessage =>
       'Revenez au catalogue pour choisir un contenu.';
+
+  @override
+  String get voiceTitle => 'Dire votre préoccupation';
+  @override
+  String get voicePrompt =>
+      'Touchez le micro et dites votre problème ou le nom d’une plante.';
+  @override
+  String get voiceListening => 'J’écoute… parlez maintenant';
+  @override
+  String get voiceTapToStop => 'Touchez pour arrêter';
+  @override
+  String get voiceInputLabel => 'Votre préoccupation';
+  @override
+  String get voiceSearchAction => 'Chercher';
+  @override
+  String get voiceProposalsTitle => 'Propositions pour vous';
+  @override
+  String get voiceNoMatch =>
+      'Aucune correspondance trouvée. Essayez un autre mot ou choisissez une rubrique.';
+  @override
+  String get voiceUnavailable =>
+      'Micro indisponible. Vous pouvez saisir votre préoccupation ci-dessous.';
+  @override
+  String get voiceFonNotice =>
+      'La dictée vocale du téléphone comprend le français et les noms locaux courants ; le fɔngbè complet arrivera avec le serveur vocal.';
+  @override
+  String get voiceKindEmergency => 'Urgence';
+  @override
+  String get voiceKindDisease => 'Maladie';
+  @override
+  String get voiceKindVitamin => 'Vitamine';
+  @override
+  String get voiceKindPlant => 'Plante';
 }
 
 class _CatalogueStringsEn extends CatalogueStrings {
@@ -643,6 +692,39 @@ class _CatalogueStringsEn extends CatalogueStrings {
   @override
   String get invalidContentMessage =>
       'Go back to the catalogue to choose a content.';
+
+  @override
+  String get voiceTitle => 'Speak your concern';
+  @override
+  String get voicePrompt =>
+      'Tap the microphone and state your concern or a plant name.';
+  @override
+  String get voiceListening => 'Listening… speak now';
+  @override
+  String get voiceTapToStop => 'Tap to stop';
+  @override
+  String get voiceInputLabel => 'Your concern';
+  @override
+  String get voiceSearchAction => 'Find';
+  @override
+  String get voiceProposalsTitle => 'Suggestions for you';
+  @override
+  String get voiceNoMatch =>
+      'No match found. Try another word or pick a section below.';
+  @override
+  String get voiceUnavailable =>
+      'Microphone unavailable. You can type your concern below.';
+  @override
+  String get voiceFonNotice =>
+      'Phone voice input recognises French and common local names; full Fon voice support will come with the voice server.';
+  @override
+  String get voiceKindEmergency => 'Emergency';
+  @override
+  String get voiceKindDisease => 'Disease';
+  @override
+  String get voiceKindVitamin => 'Vitamin';
+  @override
+  String get voiceKindPlant => 'Plant';
 }
 
 final catalogueStringsProvider = Provider<CatalogueStrings>(
