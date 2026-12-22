@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
-import '../../domain/catalogue.dart';
+import 'package:go_router/go_router.dart';
+
+import '../catalogue_routes.dart';
 import '../catalogue_strings.dart';
 import '../controllers/catalogue_providers.dart';
 import '../controllers/country_selection.dart';
@@ -30,59 +32,46 @@ class CountrySelector extends ConsumerWidget {
       ),
       data: (country) {
         if (country == null) return Text(strings.noCountryShort);
-        final countries = ref.watch(countriesProvider).asData!.value;
-        return PopupMenuButton<Country>(
-          tooltip: strings.changeCountry,
-          onSelected: (value) async {
-            final saved = await ref
-                .read(countryPreferenceProvider.notifier)
-                .select(value);
-            if (!saved && context.mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(strings.countryNotSaved)));
-            }
-          },
-          itemBuilder: (_) => [
-            for (final item in countries)
-              CheckedPopupMenuItem(
-                value: item,
-                checked: item.id == country.id,
-                child: Text(item.name),
-              ),
-          ],
-          child: Semantics(
-            button: true,
-            label: strings.selectedCountrySemantics(country.name),
-            excludeSemantics: true,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 118, minHeight: 48),
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.public_rounded,
-                    size: 18,
-                    color: AppColors.primaryDark,
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      country.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.primaryDark,
+        // 📍 de la maquette : ouvre l'écran Pays (liste complète, pays sans
+        // données grisés) au lieu d'un menu déroulant.
+        return InkWell(
+          onTap: () => context.push(CatalogueRoutes.countryPicker),
+          borderRadius: BorderRadius.circular(8),
+          child: Tooltip(
+            message: strings.changeCountry,
+            child: Semantics(
+              button: true,
+              label: strings.selectedCountrySemantics(country.name),
+              excludeSemantics: true,
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 118, minHeight: 48),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.public_rounded,
+                      size: 18,
+                      color: AppColors.primaryDark,
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        country.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.primaryDark,
+                        ),
                       ),
                     ),
-                  ),
-                  const Icon(
-                    Icons.keyboard_arrow_down,
-                    size: 20,
-                    color: AppColors.primaryDark,
-                  ),
-                ],
+                    const Icon(
+                      Icons.keyboard_arrow_down,
+                      size: 20,
+                      color: AppColors.primaryDark,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

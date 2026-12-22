@@ -81,11 +81,23 @@ class PlantScreen extends ConsumerWidget {
                 ),
               const SizedBox(height: AppSpacing.xl),
               const ContentLanguageNotice(),
+              // Ordre de la maquette : noms locaux, ⚠️ Attention, narratif,
+              // photos, description, recette, puis le reste de la fiche.
+              _LocalNames(names: plant.localNames),
               CatalogueTextSection(
                 title: strings.attention,
                 text: plant.warning,
                 warning: true,
               ),
+              CatalogueTextSection(
+                title: strings.contraindications,
+                text: plant.contraindications,
+                warning: true,
+                showMissing: true,
+              ),
+              if (recipeValue?.asData?.value case final Recipe recipe
+                  when recipe.plantId == plant.id)
+                _Narrative(recipe: recipe),
               if (recipeId == null) const MedicalNotice(),
               PlantGallery(photos: plant.photos),
               if (fromVitamin)
@@ -93,10 +105,25 @@ class PlantScreen extends ConsumerWidget {
                   title: strings.vitaminSourceTitle,
                   text: strings.vitaminSourceText,
                 ),
-              _LocalNames(names: plant.localNames),
               CatalogueTextSection(
                 title: strings.description,
                 text: plant.description,
+              ),
+              if (recipeValue != null)
+                _RecipeSection(
+                  value: recipeValue,
+                  plantId: plant.id,
+                  retry: () => ref.invalidate(recipeProvider(recipeId!)),
+                ),
+              CatalogueTextSection(
+                title: strings.usefulPart,
+                text: plant.usefulPart,
+              ),
+              CatalogueTextSection(
+                title: strings.adverseEffects,
+                text: plant.adverseEffects,
+                warning: true,
+                showMissing: true,
               ),
               CatalogueTextSection(
                 title: strings.distribution,
@@ -106,28 +133,9 @@ class PlantScreen extends ConsumerWidget {
                 title: strings.recognition,
                 text: plant.recognition,
               ),
-              CatalogueTextSection(
-                title: strings.usefulPart,
-                text: plant.usefulPart,
-              ),
-              CatalogueTextSection(
-                title: strings.contraindications,
-                text: plant.contraindications,
-                warning: true,
-                showMissing: true,
-              ),
-              CatalogueTextSection(
-                title: strings.adverseEffects,
-                text: plant.adverseEffects,
-                warning: true,
-                showMissing: true,
-              ),
-              if (recipeValue != null)
-                _RecipeSection(
-                  value: recipeValue,
-                  plantId: plant.id,
-                  retry: () => ref.invalidate(recipeProvider(recipeId!)),
-                ),
+              if (recipeValue?.asData?.value case final Recipe recipe
+                  when recipe.plantId == plant.id)
+                _OtherPlantsForCondition(recipe: recipe),
               CatalogueTextSection(
                 title: strings.reference,
                 text: plant.reference,
@@ -262,7 +270,7 @@ class _RecipeSection extends ConsumerWidget {
               emergency: recipe.condition?.isEmergency == true,
             ),
             const SizedBox(height: AppSpacing.lg),
-            _Narrative(recipe: recipe),
+            // Le narratif est affiché plus haut, juste après « Attention ».
             MedicalNotice(emergency: recipe.condition?.isEmergency == true),
             CatalogueTextSection(
               title: strings.preparation,
@@ -361,6 +369,55 @@ class _Narrative extends ConsumerWidget {
       text: text,
       locale: catalogueContentLocale,
       child: box,
+    );
+  }
+}
+
+/// « Autres plantes contre la même maladie » (maquette), dans le même pays.
+class _OtherPlantsForCondition extends ConsumerWidget {
+  const _OtherPlantsForCondition({required this.recipe});
+  final Recipe recipe;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(catalogueStringsProvider);
+    // Section secondaire : en chargement ou en erreur, on ne l'affiche pas
+    // (la fiche reste complète sans elle).
+    final condition = ref
+        .watch(conditionProvider(recipe.conditionId))
+        .asData
+        ?.value;
+    if (condition == null) return const SizedBox.shrink();
+    final others = condition.recipes
+        .where((r) => r.plantId != recipe.plantId && r.plant != null)
+        .toList();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            strings.otherPlantsForCondition,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (others.isEmpty) Text(strings.noOtherPlants),
+          for (final other in others)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: PlantTile(
+                plant: other.plant!,
+                onTap: () => context.push(
+                  CatalogueRoutes.plant(
+                    other.plantId,
+                    recipeId: other.id,
+                    countryId: condition.countryId,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

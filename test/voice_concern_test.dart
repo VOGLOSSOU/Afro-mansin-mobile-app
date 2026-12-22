@@ -308,7 +308,7 @@ void main() {
       },
     );
 
-    testWidgets('Aucune correspondance propose les trois rubriques', (
+    testWidgets('Aucune correspondance propose les entrées de l’accueil', (
       tester,
     ) async {
       final voice = _FakeVoiceBackend(scriptedText: 'rien du tout');
@@ -323,8 +323,8 @@ void main() {
       final strings = CatalogueStrings.of(AppLanguage.fr);
       expect(find.text(strings.noSearchResults), findsOneWidget);
       expect(find.text('Maladies'), findsOneWidget);
-      expect(find.text('Urgences'), findsOneWidget);
-      expect(find.text('Vitamines'), findsOneWidget);
+      expect(find.text(strings.countryPlantsTitle), findsOneWidget);
+      expect(find.text(strings.countryScreenTitle), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

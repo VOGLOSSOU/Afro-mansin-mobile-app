@@ -147,6 +147,23 @@ abstract class CatalogueStrings {
   String get invalidContentTitle;
   String get invalidContentMessage;
 
+  // Parcours de la maquette (Pays, Plantes du pays, recherche, fiche)
+  String get countryScreenTitle;
+  String get chooseCountryHeading;
+  String get chooseCountryIntro;
+  String get countryComingSoon;
+  String plantCount(int count);
+  String get countryPlantsTitle;
+  String get countryPlantsIntro;
+  String get noCountryPlants;
+  String get searchHint;
+  String get searchStart;
+  String get searchDiseasesSection;
+  String get searchPlantsSection;
+  String get homeTooltip;
+  String get otherPlantsForCondition;
+  String get noOtherPlants;
+
   // Recherche vocale
   String get voiceTitle;
   String get voicePrompt;
@@ -423,6 +440,39 @@ class _CatalogueStringsFr extends CatalogueStrings {
   String get invalidContentMessage =>
       'Revenez au catalogue pour choisir un contenu.';
 
+  @override
+  String get countryScreenTitle => 'Pays';
+  @override
+  String get chooseCountryHeading => 'Choisissez un pays';
+  @override
+  String get chooseCountryIntro =>
+      'Les données sont pour l’instant complètes pour le Bénin.';
+  @override
+  String get countryComingSoon => 'Bientôt disponible pour ce pays';
+  @override
+  String plantCount(int count) => '$count plante${count == 1 ? '' : 's'}';
+  @override
+  String get countryPlantsTitle => 'Toutes les plantes';
+  @override
+  String get countryPlantsIntro =>
+      'Voici toutes les plantes disponibles. Vous pouvez aussi chercher par nom.';
+  @override
+  String get noCountryPlants => 'Aucune plante renseignée pour ce pays.';
+  @override
+  String get searchHint => 'Rechercher une plante, un nom, une maladie…';
+  @override
+  String get searchStart =>
+      'Tapez le nom d’une plante (français, scientifique ou local) ou d’une maladie.';
+  @override
+  String get searchDiseasesSection => 'Maladies';
+  @override
+  String get searchPlantsSection => 'Plantes';
+  @override
+  String get homeTooltip => 'Accueil';
+  @override
+  String get otherPlantsForCondition => 'Autres plantes contre la même maladie';
+  @override
+  String get noOtherPlants => 'Aucune autre plante pour cette maladie.';
   @override
   String get voiceTitle => 'Dire votre préoccupation';
   @override
@@ -704,6 +754,38 @@ class _CatalogueStringsEn extends CatalogueStrings {
   String get invalidContentMessage =>
       'Go back to the catalogue to choose a content.';
 
+  @override
+  String get countryScreenTitle => 'Country';
+  @override
+  String get chooseCountryHeading => 'Choose a country';
+  @override
+  String get chooseCountryIntro => 'Data is currently complete for Benin.';
+  @override
+  String get countryComingSoon => 'Coming soon for this country';
+  @override
+  String plantCount(int count) => '$count plant${count == 1 ? '' : 's'}';
+  @override
+  String get countryPlantsTitle => 'All plants';
+  @override
+  String get countryPlantsIntro =>
+      'Here are all available plants. You can also search by name.';
+  @override
+  String get noCountryPlants => 'No plants recorded for this country yet.';
+  @override
+  String get searchHint => 'Search a plant, a name, a disease…';
+  @override
+  String get searchStart =>
+      'Type the name of a plant (French, scientific or local) or of a disease.';
+  @override
+  String get searchDiseasesSection => 'Diseases';
+  @override
+  String get searchPlantsSection => 'Plants';
+  @override
+  String get homeTooltip => 'Home';
+  @override
+  String get otherPlantsForCondition => 'Other plants for the same condition';
+  @override
+  String get noOtherPlants => 'No other plant for this condition.';
   @override
   String get voiceTitle => 'Speak your concern';
   @override

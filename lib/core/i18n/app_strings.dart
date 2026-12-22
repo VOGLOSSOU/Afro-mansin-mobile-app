@@ -63,6 +63,21 @@ class AppStrings {
     required this.safetyPhrase,
     required this.listenAgain,
     required this.startAction,
+    required this.continueAction,
+    required this.skipAction,
+    required this.nextAction,
+    required this.voiceGuideTitle,
+    required this.voiceGuideOn,
+    required this.voiceGuideOff,
+    required this.onboardWelcomeTitle,
+    required this.onboardWelcomeBody,
+    required this.onboardJourneyTitle,
+    required this.onboardJourneyBody,
+    required this.onboardListenTitle,
+    required this.onboardListenBody,
+    required this.listenLabel,
+    required this.searchLabel,
+    required this.speakLabel,
     required this.fonDraftNotice,
     required this.homeHeading,
     required this.homeIntroVoice,
@@ -74,6 +89,10 @@ class AppStrings {
     required this.emergenciesSubtitle,
     required this.vitaminsTitle,
     required this.vitaminsSubtitle,
+    required this.plantsTitle,
+    required this.plantsSubtitle,
+    required this.countryTitle,
+    required this.countrySubtitle,
     required this.changeLanguage,
     required this.changeCountry,
     required this.shortDisclaimer,
@@ -100,6 +119,23 @@ class AppStrings {
   final String safetyPhrase;
   final String listenAgain;
   final String startAction;
+
+  // Écran langue + guidage vocal, et onboarding (parcours de la maquette).
+  final String continueAction;
+  final String skipAction;
+  final String nextAction;
+  final String voiceGuideTitle;
+  final String voiceGuideOn;
+  final String voiceGuideOff;
+  final String onboardWelcomeTitle;
+  final String onboardWelcomeBody;
+  final String onboardJourneyTitle;
+  final String onboardJourneyBody;
+  final String onboardListenTitle;
+  final String onboardListenBody;
+  final String listenLabel;
+  final String searchLabel;
+  final String speakLabel;
   final String fonDraftNotice;
   final String homeHeading;
   final String homeIntroVoice;
@@ -111,6 +147,12 @@ class AppStrings {
   final String emergenciesSubtitle;
   final String vitaminsTitle;
   final String vitaminsSubtitle;
+
+  /// Accueil de la maquette : Maladie / Plantes / Pays.
+  final String plantsTitle;
+  final String plantsSubtitle;
+  final String countryTitle;
+  final String countrySubtitle;
   final String changeLanguage;
   final String changeCountry;
   final String shortDisclaimer;
@@ -149,12 +191,30 @@ class AppStrings {
         'une consultation médicale et ne peuvent pas se substituer à elle.',
     listenAgain: 'Réécouter',
     startAction: 'Commencer',
+    continueAction: 'Continuer',
+    skipAction: 'Passer',
+    nextAction: 'Suivant',
+    voiceGuideTitle: 'Guidage vocal',
+    voiceGuideOn: 'Les conseils sont lus à voix haute.',
+    voiceGuideOff: 'Lecture seule, sans son.',
+    onboardWelcomeTitle: 'Les plantes qui soignent, à portée de main',
+    onboardWelcomeBody:
+        'Ama rassemble les plantes médicinales d’Afrique : leurs noms dans vos langues, leurs usages et leurs précautions.',
+    onboardJourneyTitle: 'Par maladie, par plante ou par pays',
+    onboardJourneyBody:
+        'Choisissez une maladie pour voir les plantes utilisées, parcourez toutes les plantes de votre pays, ou changez de pays à tout moment.',
+    onboardListenTitle: 'Écoutez, cherchez, parlez',
+    onboardListenBody:
+        'Chaque fiche se lit à voix haute. Cherchez une plante par son nom local, ou dites simplement votre problème au micro.',
+    listenLabel: 'Écouter',
+    searchLabel: 'Chercher',
+    speakLabel: 'Parler',
     fonDraftNotice:
         'Fongbè : textes provisoires en attente de validation par un locuteur natif.',
     homeHeading: 'Que recherchez-vous ?',
     homeIntroVoice:
-        'Choisissez Maladie, Urgences, Vitamines, ou touchez Recherche.',
-    searchPlaceholder: 'Recherche',
+        'Que voulez-vous faire ? Chercher par maladie, parcourir les plantes, ou changer de pays.',
+    searchPlaceholder: 'Rechercher une plante, un nom, une maladie…',
     voiceSearchTooltip: 'Dire votre préoccupation au micro',
     diseaseTitle: 'Maladie',
     diseaseSubtitle: 'Les plantes utilisées selon la maladie ou le symptôme',
@@ -162,6 +222,10 @@ class AppStrings {
     emergenciesSubtitle: "Plantes et gestes en cas d'urgence",
     vitaminsTitle: 'Vitamines',
     vitaminsSubtitle: 'Les plantes riches en vitamines A, B, C, D',
+    plantsTitle: 'Plantes',
+    plantsSubtitle: 'Toutes les plantes',
+    countryTitle: 'Pays',
+    countrySubtitle: 'Changer de pays',
     changeLanguage: 'Changer de langue',
     changeCountry: 'Changer de pays',
     shortDisclaimer:
@@ -193,6 +257,26 @@ class AppStrings {
         'é sixu ɖó dotoyiyi tɛn mɛ ǎ.',
     listenAgain: 'Sè xó ɔ́ lɛ́',
     startAction: 'Jɛ̀ nukɔn',
+    // Textes de l'onboarding pas encore traduits en fɔngbè : français en
+    // attendant une traduction validée (jamais de traduction inventée).
+    continueAction: 'Continuer',
+    skipAction: 'Passer',
+    nextAction: 'Suivant',
+    voiceGuideTitle: 'Guidage vocal',
+    voiceGuideOn: 'Les conseils sont lus à voix haute.',
+    voiceGuideOff: 'Lecture seule, sans son.',
+    onboardWelcomeTitle: 'Les plantes qui soignent, à portée de main',
+    onboardWelcomeBody:
+        'Ama rassemble les plantes médicinales d’Afrique : leurs noms dans vos langues, leurs usages et leurs précautions.',
+    onboardJourneyTitle: 'Par maladie, par plante ou par pays',
+    onboardJourneyBody:
+        'Choisissez une maladie pour voir les plantes utilisées, parcourez toutes les plantes de votre pays, ou changez de pays à tout moment.',
+    onboardListenTitle: 'Écoutez, cherchez, parlez',
+    onboardListenBody:
+        'Chaque fiche se lit à voix haute. Cherchez une plante par son nom local, ou dites simplement votre problème au micro.',
+    listenLabel: 'Écouter',
+    searchLabel: 'Chercher',
+    speakLabel: 'Parler',
     fonDraftNotice:
         'Fɔngbè : brouillon e è ɖó na kpɔ́n xá mɛ e nɔ ɖɔ fɔngbè ganji é.',
     homeHeading: 'Etɛ a jló na dín ?',
@@ -205,6 +289,12 @@ class AppStrings {
     emergenciesSubtitle: 'Atín kpó alɔgɔ̌ kpó ɖò xó syɛnsyɛn mɛ',
     vitaminsTitle: 'Vitamines',
     vitaminsSubtitle: 'Atín e ɖó vitamines A, B, C, D lɛ',
+    // Libellés de la maquette pas encore traduits en fɔngbè : français en
+    // attendant une traduction validée (jamais de traduction inventée).
+    plantsTitle: 'Plantes',
+    plantsSubtitle: 'Toutes les plantes',
+    countryTitle: 'Pays',
+    countrySubtitle: 'Changer de pays',
     changeLanguage: 'Ɖyɔ gbè',
     changeCountry: 'Ɖyɔ tò',
     shortDisclaimer: 'Nùkplɔnkplɔn kɛ́ɖɛ́ wɛ. É ɖó dotoyiyi tɛn mɛ ǎ.',
@@ -240,10 +330,29 @@ class AppStrings {
         'and cannot replace one.',
     listenAgain: 'Listen again',
     startAction: 'Start',
+    continueAction: 'Continue',
+    skipAction: 'Skip',
+    nextAction: 'Next',
+    voiceGuideTitle: 'Voice guidance',
+    voiceGuideOn: 'Advice is read aloud.',
+    voiceGuideOff: 'Reading only, no sound.',
+    onboardWelcomeTitle: 'Healing plants, within reach',
+    onboardWelcomeBody:
+        'Ama gathers the medicinal plants of Africa: their names in your languages, their uses and their precautions.',
+    onboardJourneyTitle: 'By disease, by plant or by country',
+    onboardJourneyBody:
+        'Choose a disease to see the plants used, browse all the plants of your country, or change country at any time.',
+    onboardListenTitle: 'Listen, search, speak',
+    onboardListenBody:
+        'Every sheet can be read aloud. Search a plant by its local name, or simply say your concern into the microphone.',
+    listenLabel: 'Listen',
+    searchLabel: 'Search',
+    speakLabel: 'Speak',
     fonDraftNotice: 'Fon: draft wording pending review by a native speaker.',
     homeHeading: 'What are you looking for?',
-    homeIntroVoice: 'Choose Disease, Emergencies, Vitamins, or tap Search.',
-    searchPlaceholder: 'Search',
+    homeIntroVoice:
+        'What would you like to do? Search by disease, browse plants, or change country.',
+    searchPlaceholder: 'Search a plant, a name, a disease…',
     voiceSearchTooltip: 'Speak your concern',
     diseaseTitle: 'Disease',
     diseaseSubtitle: 'Plants used by disease or symptom',
@@ -251,6 +360,10 @@ class AppStrings {
     emergenciesSubtitle: 'Plants and first aid in emergencies',
     vitaminsTitle: 'Vitamins',
     vitaminsSubtitle: 'Plants rich in vitamins A, B, C, D',
+    plantsTitle: 'Plants',
+    plantsSubtitle: 'All plants',
+    countryTitle: 'Country',
+    countrySubtitle: 'Change country',
     changeLanguage: 'Change language',
     changeCountry: 'Change country',
     shortDisclaimer: 'For information only. Does not replace medical advice.',

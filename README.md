@@ -21,15 +21,15 @@ techniques portent encore l'ancien nom.
 
 | Élément | État |
 |---|---|
-| Splash screen (natif + Flutter, logo qui pulse ~6 s) | ✅ |
+| Splash animé ~6 s (ondes depuis le logo, slogan, langues, barre de progression ocre) | ✅ |
 | Typographie Fraunces + Noto Sans (embarquées) | ✅ |
 | Choix de la langue au premier lancement (FR / Fɔngbè / EN) | ✅ modifiable depuis le header |
-| Question « activer le haut-parleur ? » | ✅ bouton haut-parleur permanent dans le header |
-| Onboarding : une page avec la phrase de sécurité, lue à voix haute | ✅ image `assets/images/onboarding_3.jpg` (originaux PNG dans `design/onboarding/`) |
+| Langue et guidage vocal sur le même écran (voix activée par défaut, interrupteur) | ✅ bouton haut-parleur permanent dans le header ensuite |
+| Onboarding de première ouverture, 4 pages lues à voix haute : bienvenue, Maladie / Plantes / Pays, écouter / chercher / parler, phrase de sécurité | ✅ images `assets/images/onboarding_1..3.jpg` (originaux PNG dans `design/onboarding/`) |
 | Interface traduite (accueil, onboarding, catalogue) | ✅ FR et EN ; fɔngbè partiel, voir [Langues et audio](#langues-et-audio) |
 | Guidage audio (consignes lues, bouton 🔊 sur les noms et les sections) | ✅ voix du téléphone en FR/EN ; mp3 fɔngbè à fournir |
 | Thème et charte graphique | ✅ |
-| Accueil Maladie / Urgences / Vitamines + recherche locale des plantes | ✅ relié aux parcours |
+| Parcours de la maquette « retours client » : accueil Maladie / Plantes / Pays, écran Pays (pays sans données grisés), plantes du pays, recherche plantes + noms locaux + maladies sur tous les écrans, 🏠, fiche plante dans l'ordre de la maquette | ✅ |
 | Entrée vocale (micro → orientation directe ou propositions) | ✅ dictée FR/EN + saisie de secours ; fɔngbè complet à prévoir côté serveur |
 | Narratif de la recette (FR lu à voix haute, fɔngbè avec enregistrement) | ✅ dans l'app, le backend et l'admin ; actif après déploiement du backend |
 | Pays global mémorisé → maladie/vitamine/urgence → fiche plante ou méthode | ✅ GET publics sur l’API (Render) |
@@ -113,7 +113,7 @@ hors-ligne sera ajouté une fois l'app stable. En attendant :
 lib/
 ├── main.dart                       # runApp immédiat + MaterialApp.router
 ├── app/
-│   ├── router/app_router.dart      # Splash, langue, audio, onboarding, accueil, catalogue
+│   ├── router/app_router.dart      # Splash, langue (+ guidage vocal), onboarding, accueil, catalogue
 │   └── theme/                      # app_colors, app_spacing, app_typography, app_theme
 ├── core/
 │   ├── api/public_api.dart         # GET Dio publics, timeouts et erreurs
@@ -124,7 +124,7 @@ lib/
 └── features/
     ├── splash/                     # Splash animé → première étape non faite, ou accueil
     ├── preferences/                # Langue, audio, onboarding vu (shared_preferences)
-    ├── onboarding/                 # Page unique : phrase de sécurité lue à voix haute
+    ├── onboarding/                 # 4 pages : le parcours de l'app, puis la phrase de sécurité
     ├── home/                       # Entrées des trois parcours et recherche
     └── catalogue/                  # Entités, repository, providers, listes, fiches, textes FR/EN
 ```
@@ -148,8 +148,8 @@ Les polices ne passent pas par `google_fonts` : elles sont déclarées dans `pub
 
 Suite aux retours sur la première présentation, l'app guide l'utilisateur à la voix.
 
-**Premier lancement** : splash → choix de la langue → « activer le haut-parleur ? » → phrase de
-sécurité → accueil. Le splash reprend à la première étape non faite. Tant que les préférences ne
+**Premier lancement** : splash animé (~6 s) → choix de la langue et du guidage vocal sur le même
+écran → onboarding (4 pages, la dernière avec la phrase de sécurité) → accueil. Le splash reprend à la première étape non faite. Tant que les préférences ne
 sont pas chargées, l'app reste muette.
 
 **Textes**
@@ -197,7 +197,7 @@ Palette « terre et plantes », définie dans [lib/app/theme/app_colors.dart](li
 | Texte | Brun très foncé | `#2B2118` |
 | Urgences / mises en garde | Rouge | `#B3261E` |
 
-**Le rouge est réservé** au parcours Urgences et aux mises en garde (contre-indications,
+**Le rouge est réservé** aux urgences (signalées dans la liste Maladie) et aux mises en garde (contre-indications,
 « Attention »). Ne pas l'utiliser ailleurs, pour qu'il garde son poids.
 
 L'avertissement médical (« Les conseils contenus dans cette application ne représentent
@@ -300,8 +300,9 @@ Cible envisagée : `com.<domaine-du-client>.app`, à caler sur le nom de domaine
   enregistrement des 7 mp3 listés dans [assets/audio/README.md](assets/audio/README.md).
 - **Narratif des recettes** : à saisir dans l'admin (français, fɔngbè validé, enregistrement fon)
   une fois le backend déployé.
-- **Accueil** : le prototype propose « Maladie / Plantes / Pays » ; l'app garde « Maladie /
-  Urgences / Vitamines ». À confirmer avec le client.
+- **Accueil** : aligné sur la maquette (« Maladie / Plantes / Pays ») le 22/12/2026. Les urgences
+  sont dans la liste Maladie ; la rubrique Vitamines n'a plus d'entrée sur l'accueil (lien et
+  recherche vocale seulement).
 - **Logo haute résolution** : pour l'icône de l'app et le splash natif.
 - **Nom définitif et identifiants** : à valider par le client avant publication (disponibilité
   stores, domaine, marque OAPI).

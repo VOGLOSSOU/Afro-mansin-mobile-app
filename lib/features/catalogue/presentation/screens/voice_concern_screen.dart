@@ -184,6 +184,8 @@ class _VoiceConcernScreenState extends ConsumerState<VoiceConcernScreen> {
 
     return CataloguePage(
       title: strings.voiceTitle,
+      // Cet écran a son propre champ : pas de seconde barre de recherche.
+      showSearchBar: false,
       child: CatalogueAsync(
         value: catalogueValue,
         retry: () => ref.invalidate(voiceCatalogueProvider(countryId)),
@@ -324,19 +326,28 @@ class _VoiceConcernScreenState extends ConsumerState<VoiceConcernScreen> {
                   runSpacing: AppSpacing.sm,
                   alignment: WrapAlignment.center,
                   children: [
-                    for (final section in CatalogueSection.values)
-                      OutlinedButton.icon(
-                        onPressed: () =>
-                            context.push(CatalogueRoutes.section(section)),
-                        icon: Icon(switch (section) {
-                          CatalogueSection.maladies =>
-                            Icons.medical_services_outlined,
-                          CatalogueSection.urgences =>
-                            Icons.health_and_safety_outlined,
-                          CatalogueSection.vitamines => Icons.spa_outlined,
-                        }),
-                        label: Text(strings.sectionLabel(section)),
+                    // Raccourcis de l'accueil de la maquette.
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(
+                        CatalogueRoutes.section(CatalogueSection.maladies),
                       ),
+                      icon: const Icon(Icons.medical_services_outlined),
+                      label: Text(
+                        strings.sectionLabel(CatalogueSection.maladies),
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          context.push(CatalogueRoutes.countryPlants),
+                      icon: const Icon(Icons.eco_outlined),
+                      label: Text(strings.countryPlantsTitle),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          context.push(CatalogueRoutes.countryPicker),
+                      icon: const Icon(Icons.place_outlined),
+                      label: Text(strings.countryScreenTitle),
+                    ),
                   ],
                 ),
               ],

@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,8 +11,14 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/app_info.dart';
 import '../../../preferences/data/app_preferences.dart';
 
+/// Splash animé (~6 s) : des ondes partent du logo comme une goutte sur
+/// l'eau (la goutte du logo), le logo apparaît, puis le slogan et les langues.
+/// Une fine barre ocre avance jusqu'à la suite.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
+
+  /// Durée d'affichage minimale du splash.
+  static const duration = Duration(seconds: 6);
 
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
@@ -17,41 +26,44 @@ class SplashScreen extends ConsumerStatefulWidget {
 
 class _SplashScreenState extends ConsumerState<SplashScreen>
     with TickerProviderStateMixin {
-  // Durée d'affichage : le logo pulse pendant ~6 s avant de passer à la suite
-  static const _minDisplay = Duration(seconds: 6);
+  // Chronologie complète du splash (apparitions + barre de progression).
+  late final AnimationController _timeline = AnimationController(
+    vsync: this,
+    duration: SplashScreen.duration,
+  );
+  // Ondes en boucle derrière le logo.
+  late final AnimationController _ripples = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  );
 
-  // Apparition initiale
-  late final AnimationController _introController;
-  late final Animation<double> _fade;
-  late final Animation<double> _scale;
+  late final Animation<double> _logoFade = _interval(0.0, 0.16, Curves.easeOut);
+  late final Animation<double> _logoScale = Tween<double>(
+    begin: 0.82,
+    end: 1,
+  ).animate(_interval(0.0, 0.22, Curves.easeOutBack));
+  late final Animation<double> _taglineIn = _interval(
+    0.18,
+    0.32,
+    Curves.easeOutCubic,
+  );
+  late final Animation<double> _languagesIn = _interval(
+    0.30,
+    0.44,
+    Curves.easeOutCubic,
+  );
 
-  // Pulsation du logo (« respiration ») après l'apparition
-  late final AnimationController _pulseController;
-  late final Animation<double> _pulse;
+  Animation<double> _interval(double begin, double end, Curve curve) =>
+      CurvedAnimation(
+        parent: _timeline,
+        curve: Interval(begin, end, curve: curve),
+      );
 
   @override
   void initState() {
     super.initState();
-    _introController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-    _fade = CurvedAnimation(parent: _introController, curve: Curves.easeOut);
-    _scale = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _introController, curve: Curves.easeOutBack),
-    );
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 700),
-    );
-    _pulse = Tween<double>(begin: 1.0, end: 1.1).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-
-    _introController.forward().whenComplete(() {
-      if (mounted) _pulseController.repeat(reverse: true);
-    });
+    _timeline.forward();
+    _ripples.repeat();
     _start();
   }
 
@@ -59,15 +71,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     // Futur emplacement de la vérification de mise à jour forcée (guide §8).
     final results = await Future.wait([
       ref.read(appPreferencesProvider.notifier).ensureLoaded(),
-      Future<void>.delayed(_minDisplay),
+      Future<void>.delayed(SplashScreen.duration),
     ]);
     if (!mounted) return;
 
     final prefs = results.first as AppPreferencesState;
-    if (prefs.language == null) {
+    // Langue et guidage vocal se règlent sur le même écran ; l'onboarding
+    // n'est montré qu'à la première ouverture.
+    if (prefs.language == null || !prefs.audioConfigured) {
       context.go(AppRoutes.language);
-    } else if (!prefs.audioConfigured) {
-      context.go(AppRoutes.speakerSetup);
     } else if (!prefs.onboardingSeen) {
       context.go(AppRoutes.onboarding);
     } else {
@@ -77,38 +89,129 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   void dispose() {
-    _introController.dispose();
-    _pulseController.dispose();
+    _timeline.dispose();
+    _ripples.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final onPrimary = AppColors.textOnPrimary;
 
-    return Scaffold(
-      backgroundColor: AppColors.primary,
-      body: Center(
-        child: FadeTransition(
-          opacity: _fade,
-          child: ScaleTransition(
-            scale: _scale,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.primaryDark,
+        body: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(0, -0.15),
+              radius: 1.1,
+              colors: [AppColors.primary, AppColors.primaryDark],
+            ),
+          ),
+          child: SafeArea(
+            child: Stack(
               children: [
-                ScaleTransition(
-                  scale: _pulse,
-                  child: Image.asset(
-                    'assets/images/logo_full_light.png',
-                    height: 180,
-                    semanticLabel: AppInfo.name,
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _RipplePainter(
+                        animation: _ripples,
+                        color: onPrimary,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                Text(
-                  AppInfo.tagline,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: AppColors.textOnPrimary.withValues(alpha: 0.9),
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FadeTransition(
+                        opacity: _logoFade,
+                        child: ScaleTransition(
+                          scale: _logoScale,
+                          child: Image.asset(
+                            'assets/images/logo_full_light.png',
+                            height: 168,
+                            semanticLabel: AppInfo.name,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      _SlideFade(
+                        animation: _taglineIn,
+                        child: Text(
+                          AppInfo.tagline,
+                          textAlign: TextAlign.center,
+                          style: textTheme.titleMedium?.copyWith(
+                            color: onPrimary,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _SlideFade(
+                        animation: _languagesIn,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xl,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 18,
+                                height: 1.5,
+                                color: AppColors.accent,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              // NotoSans : le « ɔ » de Fɔngbè s'affiche bien.
+                              // Flexible : pas de débordement avec un texte agrandi.
+                              Flexible(
+                                child: Text(
+                                  'Français · Fɔngbè · English',
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.accent,
+                                    letterSpacing: 0.4,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Container(
+                                width: 18,
+                                height: 1.5,
+                                color: AppColors.accent,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: AppSpacing.xxxl,
+                  child: Center(
+                    child: SizedBox(
+                      width: 120,
+                      child: AnimatedBuilder(
+                        animation: _timeline,
+                        builder: (context, _) => ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                          child: LinearProgressIndicator(
+                            value: _timeline.value,
+                            minHeight: 3,
+                            color: AppColors.accent,
+                            backgroundColor: onPrimary.withValues(alpha: 0.18),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -118,4 +221,49 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       ),
     );
   }
+}
+
+class _SlideFade extends StatelessWidget {
+  const _SlideFade({required this.animation, required this.child});
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: animation,
+    child: SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(0, 0.4),
+        end: Offset.zero,
+      ).animate(animation),
+      child: child,
+    ),
+  );
+}
+
+/// Trois cercles qui s'élargissent en s'effaçant, décalés dans le temps.
+class _RipplePainter extends CustomPainter {
+  _RipplePainter({required this.animation, required this.color})
+    : super(repaint: animation);
+
+  final Animation<double> animation;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2 - 40);
+    final maxRadius = math.max(size.width, size.height) * 0.62;
+    for (var i = 0; i < 3; i++) {
+      final t = (animation.value + i / 3) % 1;
+      final radius = 70 + (maxRadius - 70) * Curves.easeOut.transform(t);
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = color.withValues(alpha: (1 - t) * 0.16);
+      canvas.drawCircle(center, radius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RipplePainter oldDelegate) => oldDelegate.color != color;
 }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 
-/// Carte d'entrée d'un parcours (Maladie, Urgences, Vitamines) sur l'accueil.
+/// Carte d'entrée d'un parcours (Maladie, Plantes, Pays) sur l'accueil.
 class HomeEntryCard extends StatelessWidget {
   final IconData icon;
   final Color color;

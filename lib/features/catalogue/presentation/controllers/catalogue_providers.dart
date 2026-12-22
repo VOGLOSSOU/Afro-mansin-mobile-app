@@ -39,6 +39,68 @@ final plantsProvider =
       ),
     );
 
+/// Recettes de tout le catalogue, chargées une fois par session (pas de cache
+/// persistant) : elles donnent les plantes de chaque pays.
+final allRecipesProvider =
+    StateNotifierProvider<
+      CatalogueListController<Recipe>,
+      AsyncValue<List<Recipe>>
+    >(
+      (ref) => CatalogueListController(
+        ref.watch(catalogueRepositoryProvider).recipes,
+      ),
+    );
+
+/// Une plante proposée dans un pays, avec la recette à ouvrir pour sa fiche.
+typedef CountryPlant = ({Plant plant, int recipeId});
+
+/// Plantes distinctes ayant au moins une recette dans le pays, triées par nom.
+List<CountryPlant> plantsForCountry(List<Recipe> recipes, int countryId) {
+  final byPlant = <int, CountryPlant>{};
+  for (final recipe in recipes) {
+    final plant = recipe.plant;
+    if (plant == null || recipe.condition?.countryId != countryId) continue;
+    byPlant.putIfAbsent(plant.id, () => (plant: plant, recipeId: recipe.id));
+  }
+  final result = byPlant.values.toList()
+    ..sort((a, b) => a.plant.name.compareTo(b.plant.name));
+  return result;
+}
+
+/// Nombre de plantes distinctes par pays (identifiant API du pays).
+Map<int, int> plantCountByCountry(List<Recipe> recipes) {
+  final plants = <int, Set<int>>{};
+  for (final recipe in recipes) {
+    final countryId = recipe.condition?.countryId;
+    if (countryId == null) continue;
+    plants.putIfAbsent(countryId, () => <int>{}).add(recipe.plantId);
+  }
+  return {for (final e in plants.entries) e.key: e.value.length};
+}
+
+/// Recette à ouvrir pour une plante dans un pays (narratif et préparation).
+int? recipeIdForPlant(List<Recipe> recipes, int plantId, int? countryId) {
+  for (final recipe in recipes) {
+    if (recipe.plantId == plantId &&
+        (countryId == null || recipe.condition?.countryId == countryId)) {
+      return recipe.id;
+    }
+  }
+  return null;
+}
+
+/// Toutes les maladies d'un pays, urgences comprises (parcours Maladie de la
+/// maquette : les urgences n'ont plus d'entrée séparée sur l'accueil).
+final countryConditionsProvider = StateNotifierProvider.autoDispose
+    .family<
+      CatalogueListController<Condition>,
+      AsyncValue<List<Condition>>,
+      int
+    >((ref, countryId) {
+      final repository = ref.watch(catalogueRepositoryProvider);
+      return CatalogueListController(() => repository.allConditions(countryId));
+    });
+
 typedef ConditionQuery = ({int countryId, bool emergency});
 final conditionsProvider = StateNotifierProvider.autoDispose
     .family<

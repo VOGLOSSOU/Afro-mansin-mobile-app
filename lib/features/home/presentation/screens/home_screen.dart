@@ -12,6 +12,7 @@ import '../../../catalogue/domain/catalogue.dart';
 import '../../../catalogue/presentation/catalogue_routes.dart';
 import '../../../catalogue/presentation/controllers/country_selection.dart';
 import '../../../catalogue/presentation/widgets/country_selector.dart';
+import '../../../catalogue/presentation/widgets/search_shortcut_bar.dart';
 import '../../../preferences/data/app_preferences.dart';
 import '../../../preferences/presentation/widgets/header_controls.dart';
 import '../widgets/home_entry_card.dart';
@@ -50,10 +51,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final lang = ref.watch(currentLanguageProvider);
     final strings = AppStrings.of(lang);
 
-    void open(CatalogueSection section) {
+    void open(String route, {bool needsCountry = true}) {
       ref.read(audioGuideProvider).stop();
-      if (country != null) {
-        context.push(CatalogueRoutes.section(section));
+      if (country != null || !needsCountry) {
+        context.push(route);
       } else {
         ScaffoldMessenger.of(
           context,
@@ -120,131 +121,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: _SearchBar(
-                    label: strings.searchPlaceholder,
-                    onTap: () {
-                      ref.read(audioGuideProvider).stop();
-                      context.push(CatalogueRoutes.search);
-                    },
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                _VoiceShortcutButton(
-                  tooltip: strings.voiceSearchTooltip,
-                  onTap: () {
-                    ref.read(audioGuideProvider).stop();
-                    context.push(CatalogueRoutes.voice);
-                  },
-                ),
-              ],
-            ),
+            const SearchShortcutBar(),
             const SizedBox(height: AppSpacing.xl),
+            // Accueil de la maquette : Maladie / Plantes / Pays.
             HomeEntryCard(
               icon: Icons.medical_services_outlined,
               color: AppColors.primary,
               title: strings.diseaseTitle,
               subtitle: strings.diseaseSubtitle,
-              onTap: () => open(CatalogueSection.maladies),
+              onTap: () =>
+                  open(CatalogueRoutes.section(CatalogueSection.maladies)),
             ),
             const SizedBox(height: AppSpacing.md),
             HomeEntryCard(
-              icon: Icons.health_and_safety_outlined,
-              color: AppColors.danger,
-              title: strings.emergenciesTitle,
-              subtitle: strings.emergenciesSubtitle,
-              onTap: () => open(CatalogueSection.urgences),
+              icon: Icons.eco_outlined,
+              color: AppColors.primary,
+              title: strings.plantsTitle,
+              subtitle: strings.plantsSubtitle,
+              onTap: () => open(CatalogueRoutes.countryPlants),
             ),
             const SizedBox(height: AppSpacing.md),
             HomeEntryCard(
-              icon: Icons.spa_outlined,
+              icon: Icons.place_outlined,
               color: AppColors.secondary,
-              title: strings.vitaminsTitle,
-              subtitle: strings.vitaminsSubtitle,
-              onTap: () => open(CatalogueSection.vitamines),
+              title: country?.name ?? strings.countryTitle,
+              subtitle: strings.countrySubtitle,
+              onTap: () =>
+                  open(CatalogueRoutes.countryPicker, needsCountry: false),
             ),
             const SizedBox(height: AppSpacing.lg),
             const MedicalDisclaimer(),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Ouvre la recherche locale dans le catalogue public.
-class _SearchBar extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _SearchBar({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md + 2,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.search_rounded, color: AppColors.textSecondary),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _VoiceShortcutButton extends StatelessWidget {
-  const _VoiceShortcutButton({required this.tooltip, required this.onTap});
-
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: const SizedBox(
-            width: 54,
-            height: 54,
-            child: Icon(
-              Icons.mic_rounded,
-              color: AppColors.textOnPrimary,
-              size: 26,
-            ),
-          ),
         ),
       ),
     );

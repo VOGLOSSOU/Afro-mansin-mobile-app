@@ -130,7 +130,42 @@ class EntriesScreen extends ConsumerWidget {
         ),
       );
     }
-    final emergency = section == CatalogueSection.urgences;
+    if (section == CatalogueSection.maladies) {
+      // Maquette : une seule entrée Maladie, urgences comprises (signalées en rouge).
+      final provider = countryConditionsProvider(countryId);
+      return CataloguePage(
+        title: strings.sectionLabel(section),
+        actions: allowCountryChange ? const [CountrySelector()] : null,
+        child: CatalogueAsync(
+          value: ref.watch(provider),
+          retry: () => ref.read(provider.notifier).reload(),
+          builder: (items) => CatalogueList<Condition>(
+            items: [...items]
+              ..sort(
+                (a, b) =>
+                    normalizeSearch(a.name).compareTo(normalizeSearch(b.name)),
+              ),
+            title: countryName,
+            subtitle: strings.diseasesSubtitle,
+            searchLabel: strings.searchDisease,
+            searchText: (c) => c.name,
+            emptyMessage: strings.noDiseases,
+            refresh: () => ref.read(provider.notifier).reload(),
+            itemBuilder: (condition) => CatalogueTile(
+              title: condition.name,
+              emergency: condition.isEmergency,
+              icon: condition.isEmergency
+                  ? Icons.emergency_outlined
+                  : Icons.healing_rounded,
+              onTap: () => context.push(
+                CatalogueRoutes.condition(condition.id, countryId),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    const emergency = true;
     final provider = conditionsProvider((
       countryId: countryId,
       emergency: emergency,
@@ -144,19 +179,15 @@ class EntriesScreen extends ConsumerWidget {
         builder: (items) => CatalogueList<Condition>(
           items: items,
           title: countryName,
-          subtitle: emergency
-              ? strings.emergenciesSubtitle
-              : strings.diseasesSubtitle,
-          searchLabel: emergency
-              ? strings.searchEmergency
-              : strings.searchDisease,
+          subtitle: strings.emergenciesSubtitle,
+          searchLabel: strings.searchEmergency,
           searchText: (c) => c.name,
-          emptyMessage: emergency ? strings.noEmergencies : strings.noDiseases,
+          emptyMessage: strings.noEmergencies,
           refresh: () => ref.read(provider.notifier).reload(),
           itemBuilder: (condition) => CatalogueTile(
             title: condition.name,
             emergency: emergency,
-            icon: emergency ? Icons.emergency_outlined : Icons.healing_rounded,
+            icon: Icons.emergency_outlined,
             onTap: () => context.push(
               CatalogueRoutes.condition(condition.id, countryId),
             ),
@@ -386,13 +417,31 @@ class MethodScreen extends ConsumerWidget {
   }
 }
 
-class PlantSearchScreen extends ConsumerWidget {
+/// Recherche de la maquette : plantes (nom français, scientifique, noms
+/// locaux) et maladies du pays sélectionné, dans les données déjà publiques.
+class PlantSearchScreen extends ConsumerStatefulWidget {
   const PlantSearchScreen({super.key});
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlantSearchScreen> createState() => _PlantSearchScreenState();
+}
+
+class _PlantSearchScreenState extends ConsumerState<PlantSearchScreen> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
     final strings = ref.watch(catalogueStringsProvider);
+    final country = ref.watch(selectedCountryProvider).asData?.value;
+    final conditions = country == null
+        ? const <Condition>[]
+        : ref.watch(countryConditionsProvider(country.id)).asData?.value ??
+              const <Condition>[];
+    final recipes = ref.watch(allRecipesProvider).asData?.value;
+
     return CataloguePage(
       title: strings.searchTitle,
+      showSearchBar: false,
       actions: [
         IconButton(
           tooltip: strings.voiceTitle,
@@ -403,20 +452,117 @@ class PlantSearchScreen extends ConsumerWidget {
       child: CatalogueAsync(
         value: ref.watch(plantsProvider),
         retry: () => ref.read(plantsProvider.notifier).reload(),
-        builder: (plants) => CatalogueList<Plant>(
-          items: plants,
-          title: strings.findPlant,
-          subtitle: strings.findPlantSubtitle,
-          searchLabel: strings.plantNameLabel,
-          searchText: (p) =>
-              '${p.name} ${p.scientificName} ${p.localNames.map((n) => n.name).join(' ')}',
-          emptyMessage: strings.noPlants,
-          refresh: () => ref.read(plantsProvider.notifier).reload(),
-          itemBuilder: (p) => PlantTile(
-            plant: p,
-            onTap: () => context.push(CatalogueRoutes.plant(p.id)),
-          ),
-        ),
+        builder: (plants) {
+          final query = normalizeSearch(_query.trim());
+          final matchingConditions = query.isEmpty
+              ? const <Condition>[]
+              : conditions
+                    .where((c) => normalizeSearch(c.name).contains(query))
+                    .toList();
+          final matchingPlants = query.isEmpty
+              ? const <Plant>[]
+              : plants
+                    .where(
+                      (p) => normalizeSearch(
+                        '${p.name} ${p.scientificName} '
+                        '${p.localNames.map((n) => n.name).join(' ')}',
+                      ).contains(query),
+                    )
+                    .toList();
+          final total = matchingConditions.length + matchingPlants.length;
+          final textTheme = Theme.of(context).textTheme;
+
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              TextField(
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  labelText: strings.searchHint,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              if (query.isEmpty)
+                Text(strings.searchStart, style: textTheme.bodyLarge)
+              else ...[
+                Text(strings.resultsCount(total), style: textTheme.bodyMedium),
+                const SizedBox(height: AppSpacing.md),
+                if (total == 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xl,
+                    ),
+                    child: Text(
+                      strings.noSearchResults,
+                      style: textTheme.bodyLarge,
+                    ),
+                  ),
+                if (matchingConditions.isNotEmpty) ...[
+                  Text(
+                    strings.searchDiseasesSection,
+                    style: textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  for (final condition in matchingConditions)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: CatalogueTile(
+                        title: condition.name,
+                        emergency: condition.isEmergency,
+                        icon: condition.isEmergency
+                            ? Icons.emergency_outlined
+                            : Icons.healing_rounded,
+                        onTap: () => context.push(
+                          CatalogueRoutes.condition(
+                            condition.id,
+                            condition.countryId,
+                          ),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (matchingPlants.isNotEmpty) ...[
+                  Text(
+                    strings.searchPlantsSection,
+                    style: textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  for (final plant in matchingPlants)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: PlantTile(
+                        plant: plant,
+                        // Avec une recette du pays, la fiche montre le
+                        // narratif, la préparation et la posologie.
+                        onTap: () => context.push(
+                          CatalogueRoutes.plant(
+                            plant.id,
+                            recipeId: recipes == null
+                                ? null
+                                : recipeIdForPlant(
+                                    recipes,
+                                    plant.id,
+                                    country?.id,
+                                  ),
+                            countryId: country?.id,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ],
+            ],
+          );
+        },
       ),
     );
   }

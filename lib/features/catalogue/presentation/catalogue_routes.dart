@@ -3,7 +3,16 @@ import '../domain/catalogue.dart';
 /// Les libellés ne servent qu'à l'affichage ; les requêtes utilisent les IDs.
 class CatalogueRoutes {
   CatalogueRoutes._();
+
+  /// Même valeur que AppRoutes.home (vérifié par un test).
+  static const home = '/home';
   static const search = '/catalogue/recherche';
+
+  /// Choix du pays (liste de la maquette, pays sans données grisés).
+  static const countryPicker = '/catalogue/pays';
+
+  /// Toutes les plantes du pays sélectionné.
+  static const countryPlants = '/catalogue/plantes-du-pays';
   static const voice = '/catalogue/ecoute';
   static String section(CatalogueSection section) =>
       '/catalogue/${section.path}';

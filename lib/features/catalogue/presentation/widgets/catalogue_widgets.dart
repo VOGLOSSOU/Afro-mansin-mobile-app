@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -12,7 +13,9 @@ import '../../../../core/widgets/medical_disclaimer.dart';
 import '../../../preferences/data/app_preferences.dart';
 import '../../../preferences/presentation/widgets/header_controls.dart';
 import '../../domain/catalogue.dart';
+import '../catalogue_routes.dart';
 import '../catalogue_strings.dart';
+import 'search_shortcut_bar.dart';
 
 class CataloguePage extends StatelessWidget {
   const CataloguePage({
@@ -20,23 +23,43 @@ class CataloguePage extends StatelessWidget {
     required this.title,
     required this.child,
     this.showDisclaimer = true,
+    this.showSearchBar = true,
     this.actions,
   });
   final String title;
   final Widget child;
   final bool showDisclaimer;
+
+  /// Barre de recherche de la maquette en haut de l'écran (masquée sur les
+  /// écrans de recherche, qui ont leur propre champ).
+  final bool showSearchBar;
   final List<Widget>? actions;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(title),
-      actions: [...?actions, const SpeakerToggleButton()],
+      actions: [...?actions, const HomeButton(), const SpeakerToggleButton()],
     ),
     body: SafeArea(
       top: false,
       child: Column(
         children: [
+          if (showSearchBar)
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: const Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    0,
+                  ),
+                  child: SearchShortcutBar(compact: true),
+                ),
+              ),
+            ),
           Expanded(
             child: Center(
               child: ConstrainedBox(
@@ -52,6 +75,18 @@ class CataloguePage extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// 🏠 de la maquette : retour direct à l'accueil depuis n'importe quel écran.
+class HomeButton extends ConsumerWidget {
+  const HomeButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => IconButton(
+    tooltip: ref.watch(catalogueStringsProvider).homeTooltip,
+    onPressed: () => context.go(CatalogueRoutes.home),
+    icon: const Icon(Icons.home_rounded, color: AppColors.primaryDark),
   );
 }
 

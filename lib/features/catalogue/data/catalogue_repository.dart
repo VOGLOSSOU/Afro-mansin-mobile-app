@@ -14,6 +14,11 @@ class CatalogueRepository {
   Future<List<Plant>> plants() async =>
       _objects(await _api.get('/plantes')).map(_plant).toList();
 
+  /// Toutes les recettes (maladie + plante), avec leur maladie (donc le pays)
+  /// et leur plante. Sert à lister les plantes d'un pays et à les compter.
+  Future<List<Recipe>> recipes() async =>
+      _objects(await _api.get('/indications')).map(_recipe).toList();
+
   Future<List<Country>> countries() async =>
       _objects(await _api.get('/contrees')).map(_country).toList();
 

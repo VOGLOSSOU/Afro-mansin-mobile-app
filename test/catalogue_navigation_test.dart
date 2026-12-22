@@ -1,6 +1,7 @@
 import 'package:afro_mansin/app/router/app_router.dart';
 import 'package:afro_mansin/core/api/public_api.dart';
 import 'package:afro_mansin/features/catalogue/presentation/catalogue_routes.dart';
+import 'package:afro_mansin/features/catalogue/presentation/screens/country_screens.dart';
 import 'package:afro_mansin/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,10 +67,17 @@ void main() {
       await start(tester);
       await tapText(tester, 'Maladie');
       expect(find.text('Choisissez votre pays'), findsNothing);
-      expect(find.text('Brûlure thermique'), findsNothing);
+      // Maquette : une seule liste Maladie, urgences comprises.
+      expect(find.text('Brûlure thermique'), findsOneWidget);
       await tapText(tester, 'Constipation');
       await tapText(tester, 'Séné africain');
       expect(find.text('Cassia italica'), findsOneWidget);
+      // Ordre de la maquette : noms locaux, attention, narratif, puis photos.
+      await tester.scrollUntilVisible(
+        find.text('Aucune photo disponible'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Aucune photo disponible'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Posologie'),
@@ -93,32 +101,39 @@ void main() {
     },
   );
 
-  testWidgets('Urgences : méthode non végétale sans plante fictive', (
-    tester,
-  ) async {
-    await start(tester);
-    await tapText(tester, 'Urgences');
-    await tapText(tester, 'Brûlure thermique');
-    await tapText(tester, 'Refroidissement d’une brûlure thermique');
-    expect(find.text('Instructions et précautions'), findsOneWidget);
-    expect(
-      adapter.requests.any((r) => r.path == '/indications-methode/2/1'),
-      isTrue,
-    );
-    expect(
-      adapter.requests.any((r) => r.path.startsWith('/plantes/')),
-      isFalse,
-    );
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'Urgence (dans Maladie) : méthode non végétale sans plante fictive',
+    (tester) async {
+      await start(tester);
+      await tapText(tester, 'Maladie');
+      await tapText(tester, 'Brûlure thermique');
+      await tapText(tester, 'Refroidissement d’une brûlure thermique');
+      expect(find.text('Instructions et précautions'), findsOneWidget);
+      expect(
+        adapter.requests.any((r) => r.path == '/indications-methode/2/1'),
+        isTrue,
+      );
+      expect(
+        adapter.requests.any((r) => r.path.startsWith('/plantes/')),
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'Vitamines : fiche source sans préparation affichée automatiquement',
     (tester) async {
-      await start(tester);
-      await tapText(tester, 'Vitamines');
+      // Plus d'entrée Vitamines sur l'accueil : la rubrique reste accessible
+      // par son lien (et par la recherche vocale).
+      await start(tester, location: '/catalogue/vitamines');
       await tapText(tester, 'Vitamine C');
       await tapText(tester, 'Orange(r) doux');
+      await tester.scrollUntilVisible(
+        find.text('Plante source de vitamine'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Plante source de vitamine'), findsOneWidget);
       expect(find.text('Méthode de préparation'), findsNothing);
       expect(
@@ -129,44 +144,77 @@ void main() {
     },
   );
 
-  testWidgets('Changer de pays recharge la rubrique et mémorise le choix', (
+  testWidgets(
+    'Changer de pays : écran Pays, rubrique rechargée, choix mémorisé',
+    (tester) async {
+      adapter.responses['/contrees'] = [
+        {'id_contree': 7, 'nom': 'Togo'},
+        {'id_contree': 1, 'nom': 'Bénin'},
+      ];
+      // Une recette au Togo : le pays a des données, il est donc sélectionnable.
+      adapter.responses['/indications'] = [
+        ...(adapter.responses['/indications'] as List),
+        {
+          'id_indication': 90,
+          'id_maladie': 90,
+          'id_plante': 1,
+          'maladie': {
+            'id_maladie': 90,
+            'nom': 'Toux',
+            'est_urgence': false,
+            'id_contree': 7,
+          },
+          'plante': {
+            'id_plante': 1,
+            'nom_francais': 'Séné africain',
+            'nom_scientifique': 'Cassia italica',
+          },
+        },
+      ];
+      await start(tester);
+      expect(find.text('Bénin'), findsWidgets);
+      await tapText(tester, 'Maladie');
+      await tester.tap(find.byTooltip('Changer de pays'));
+      await tester.pumpAndSettle();
+      // Écran Pays de la maquette : pays sans données grisés (« bientôt »).
+      expect(find.text('Choisissez un pays'), findsOneWidget);
+      expect(find.text('Ghana'), findsOneWidget);
+      expect(find.text('Bientôt disponible pour ce pays'), findsWidgets);
+      await tapText(tester, 'Togo');
+      expect(
+        find.text('Aucune maladie renseignée pour ce pays.'),
+        findsOneWidget,
+      );
+      expect(
+        adapter.requests.any(
+          (r) => r.path == '/maladies' && r.queryParameters['id_contree'] == 7,
+        ),
+        isTrue,
+      );
+      expect(
+        (await SharedPreferences.getInstance()).getInt(CountryPreference.key),
+        7,
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Togo'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Pays sans données : grisé et non sélectionnable', (
     tester,
   ) async {
-    adapter.responses['/contrees'] = [
-      {'id_contree': 7, 'nom': 'Togo'},
-      {'id_contree': 1, 'nom': 'Bénin'},
-    ];
-    await start(tester);
-    expect(find.text('Bénin'), findsOneWidget);
-    await tapText(tester, 'Maladie');
-    await tester.tap(find.byTooltip('Changer de pays'));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.ancestor(
-        of: find.text('Togo'),
-        matching: find.byWidgetPredicate(
-          (widget) => widget is CheckedPopupMenuItem,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Aucune maladie renseignée pour ce pays.'),
-      findsOneWidget,
-    );
-    expect(
-      adapter.requests.any(
-        (r) => r.path == '/maladies' && r.queryParameters['id_contree'] == 7,
-      ),
-      isTrue,
-    );
+    await start(tester, location: CatalogueRoutes.countryPicker);
+    expect(find.text('3 plantes 🌿'), findsOneWidget);
+    await tapText(tester, 'Ghana');
+    // Toujours sur l'écran Pays : rien n'a été choisi.
+    expect(find.text('Ghana'), findsOneWidget);
+    expect(find.byType(CountryPickerScreen), findsOneWidget);
     expect(
       (await SharedPreferences.getInstance()).getInt(CountryPreference.key),
-      7,
+      isNull,
     );
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.text('Togo'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -177,10 +225,10 @@ void main() {
     ];
     SharedPreferences.setMockInitialValues({CountryPreference.key: 7});
     await start(tester);
-    expect(find.text('Togo'), findsOneWidget);
-    await tapText(tester, 'Urgences');
+    expect(find.text('Togo'), findsWidgets);
+    await tapText(tester, 'Maladie');
     expect(
-      find.text('Aucune urgence renseignée pour ce pays.'),
+      find.text('Aucune maladie renseignée pour ce pays.'),
       findsOneWidget,
     );
   });
@@ -194,11 +242,11 @@ void main() {
     ];
     SharedPreferences.setMockInitialValues({CountryPreference.key: 99});
     await start(tester);
-    expect(find.text('Bénin'), findsOneWidget);
-    await tapText(tester, 'Vitamines');
+    expect(find.text('Bénin'), findsWidgets);
+    await tapText(tester, 'Maladie');
     expect(
       adapter.requests.any(
-        (r) => r.path == '/vitamines' && r.queryParameters['id_contree'] == 42,
+        (r) => r.path == '/maladies' && r.queryParameters['id_contree'] == 42,
       ),
       isTrue,
     );
@@ -211,7 +259,7 @@ void main() {
       {'id_contree': 7, 'nom': 'Togo'},
     ];
     await start(tester);
-    expect(find.text('Togo'), findsOneWidget);
+    expect(find.text('Togo'), findsWidgets);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     adapter.responses['/contrees'] = [];
