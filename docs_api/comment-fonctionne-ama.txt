@@ -1,0 +1,368 @@
+COMMENT FONCTIONNE AMA
+Plantes médicinales d'Afrique : l'application mobile et le panel d'administration
+
+Document de présentation, mis à jour le 22 décembre 2026.
+Il explique le projet de A à Z, sans connaissances techniques nécessaires.
+
+
+======================================================================
+1. AMA EN QUELQUES MOTS
+======================================================================
+
+Ama est une application pour téléphone (Android et iPhone) qui aide une personne à
+trouver les plantes médicinales utilisées dans son pays contre une maladie ou un
+symptôme.
+
+Pour chaque plante, Ama indique :
+  - ses noms en français, en latin (nom scientifique) et dans les langues locales
+    (fon, yoruba, goun, dendi, anglais…) ;
+  - comment la reconnaître, à quoi elle ressemble, où elle pousse, quelle partie
+    utiliser ;
+  - comment la préparer et comment la prendre (la « recette ») ;
+  - ses précautions : contre-indications, effets indésirables, mises en garde ;
+  - des photos, et la source des informations.
+
+Ama est pensée pour être ÉCOUTÉE autant que lue : l'application peut tout lire à voix
+haute, et l'utilisateur peut même dire son problème au micro.
+
+Important : Ama donne des informations, pas des soins. Elle ne remplace jamais une
+consultation médicale. Cet avertissement est affiché dans l'application.
+
+Le projet comprend trois éléments :
+  1. l'application mobile Ama, pour le grand public ;
+  2. le panel d'administration, un site web réservé à l'équipe qui remplit le
+     contenu ;
+  3. le serveur (« l'API ») et sa base de données, qui gardent tout le contenu et le
+     transmettent à l'application et au panel.
+
+
+======================================================================
+2. L'APPLICATION MOBILE, POUR LE GRAND PUBLIC
+======================================================================
+
+Il n'y a pas de compte à créer : l'application s'utilise tout de suite. Elle a
+besoin d'une connexion internet. Aucune information personnelle n'est envoyée ; le
+téléphone retient seulement la langue choisie, le réglage de la voix et le pays.
+
+----------------------------------------------------------------------
+2.1 La première ouverture
+----------------------------------------------------------------------
+
+a) L'écran d'accueil animé (environ 6 secondes)
+   Le logo Ama apparaît sur fond vert, avec « Plantes médicinales d'Afrique » et les
+   trois langues proposées.
+
+b) Le choix de la langue et de la voix (un seul écran)
+   - L'application présente à voix haute les trois langues : français, fɔngbè,
+     anglais.
+   - La personne touche sa langue.
+   - Juste en dessous, un interrupteur « Guidage vocal » : activé, l'application lit
+     les conseils à voix haute ; désactivé, elle reste silencieuse. Il est activé par
+     défaut.
+   - Le bouton « Continuer » enregistre ces deux choix.
+
+c) La présentation (4 pages, seulement la première fois)
+   Chaque page a une grande photo et est lue à voix haute si la voix est activée :
+     1. Les plantes qui soignent, à portée de main : ce qu'est Ama.
+     2. Par maladie, par plante ou par pays : les trois façons de chercher.
+     3. Écoutez, cherchez, parlez : la lecture à voix haute, la recherche, le micro.
+     4. Avant de commencer : la phrase de sécurité (« Les conseils contenus dans cette
+        application ne représentent aucunement une consultation médicale et ne
+        peuvent pas se substituer à elle »).
+   On peut passer la présentation à tout moment.
+
+Aux ouvertures suivantes, l'application va directement à l'accueil.
+
+----------------------------------------------------------------------
+2.2 L'accueil
+----------------------------------------------------------------------
+
+En haut : le logo, un bouton pour couper ou remettre la voix, un bouton pour changer
+de langue, et le pays actuel (le Bénin par défaut).
+
+Au milieu :
+  - une barre de recherche « Rechercher une plante, un nom, une maladie… » ;
+  - un bouton micro ;
+  - trois grands boutons : MALADIE, PLANTES, PAYS.
+
+Partout ensuite, en haut de chaque écran, on retrouve un bouton « maison » pour
+revenir à l'accueil, le bouton de la voix, et la barre de recherche avec son micro.
+
+----------------------------------------------------------------------
+2.3 Les quatre façons de trouver une plante
+----------------------------------------------------------------------
+
+1) MALADIE
+   La liste de toutes les maladies et symptômes du pays, par ordre alphabétique.
+   Les urgences y apparaissent en ROUGE. En touchant une maladie, on voit :
+     - ses règles d'hygiène (ou « À savoir avant tout » pour une urgence) ;
+     - les plantes proposées contre cette maladie.
+   Exemple : Constipation (Bénin) propose 7 plantes, dont le papayer, le séné africain,
+   le tamarinier et le baobab.
+
+2) PLANTES
+   Toutes les plantes utilisées dans le pays, par ordre alphabétique, avec un champ
+   pour filtrer par nom. Exemple : 75 plantes au Bénin.
+
+3) RECHERCHE
+   On tape un mot : l'application trouve les maladies et les plantes correspondantes,
+   y compris par leur NOM LOCAL. Exemple : taper « ayin » (nom fon de l'ail) trouve
+   l'ail. Les accents et majuscules ne comptent pas.
+
+4) MICRO
+   On touche le micro et on dit son problème, par exemple « je suis constipé » ou « je
+   me suis brûlé », ou le nom d'une plante.
+     - Si la demande est claire, la bonne fiche s'ouvre directement.
+     - Si elle est vague (« j'ai mal au ventre »), l'application propose plusieurs
+       choix à toucher, sans décider à la place de la personne : un mal de ventre peut
+       avoir plusieurs causes.
+     - Si rien ne correspond, elle propose de passer par Maladie, Plantes ou Pays.
+   La dictée fonctionne en français et en anglais. En fɔngbè, le téléphone utilise
+   la dictée française (il comprend les noms locaux courants), et l'application le
+   signale.
+
+PAYS
+   Le bouton Pays affiche la liste des pays. Ceux qui ont déjà du contenu indiquent leur
+   nombre de plantes ; les autres sont grisés avec « Bientôt disponible ». Le pays
+   choisi est retenu, et toutes les listes s'adaptent à ce pays. Aujourd'hui : Bénin et
+   Sénégal.
+
+----------------------------------------------------------------------
+2.4 La fiche d'une plante
+----------------------------------------------------------------------
+
+C'est l'écran le plus important. De haut en bas :
+  1. le nom de la plante (un bouton haut-parleur le prononce) et son nom scientifique ;
+  2. ses noms dans les langues locales ;
+  3. ATTENTION et CONTRE-INDICATIONS, en rouge ;
+  4. « L'essentiel à écouter » : un court texte qui résume la plante et son usage pour
+     cette maladie. Il est lu automatiquement en français si la voix est activée ;
+  5. les photos, avec sous chacune le nom de son auteur et sa licence ;
+  6. la description ;
+  7. la recette : méthode de préparation, posologie (combien, quand), règles
+     d'hygiène et d'alimentation ;
+  8. la partie utile, les effets indésirables connus, où pousse la plante, comment la
+     reconnaître ;
+  9. les autres plantes utilisées contre la même maladie ;
+ 10. la référence bibliographique (d'où vient l'information).
+
+Chaque paragraphe a un petit haut-parleur pour l'écouter.
+
+----------------------------------------------------------------------
+2.5 Langues et voix : ce qu'il faut savoir
+----------------------------------------------------------------------
+
+  - L'application (boutons, titres, messages) existe en français, en anglais et en
+    fɔngbè.
+  - Le contenu des fiches (descriptions, recettes) est écrit en français pour le
+    moment ; l'application le signale quand elle est en anglais ou en fɔngbè.
+  - La voix vient du téléphone, en français ou en anglais. Aucun téléphone ne sait
+    prononcer le fɔngbè : en fɔngbè, on n'entend que des ENREGISTREMENTS (voix
+    humaines enregistrées), et il n'y en a pas encore.
+  - Les textes en fɔngbè sont des brouillons à faire valider par un locuteur natif ;
+    l'application l'indique.
+
+----------------------------------------------------------------------
+2.6 Si quelque chose ne va pas
+----------------------------------------------------------------------
+
+  - Pas de connexion : message « Pas de connexion internet » et bouton « Réessayer ».
+  - Pendant la phase de test, le serveur s'endort quand personne ne l'utilise. La
+    première ouverture peut alors prendre jusqu'à une minute ; l'application affiche
+    « Le serveur démarre, cela peut prendre jusqu'à une minute… ».
+  - Une photo qui ne se charge pas affiche « Photo indisponible ».
+
+
+======================================================================
+3. LE PANEL D'ADMINISTRATION, POUR L'ÉQUIPE
+======================================================================
+
+Le panel est un site web, utilisé depuis un ordinateur. Il sert à remplir et corriger
+tout ce que l'application affiche. Chaque enregistrement est visible IMMÉDIATEMENT
+dans l'application : il n'y a pas d'étape de publication.
+
+----------------------------------------------------------------------
+3.1 Se connecter
+----------------------------------------------------------------------
+
+  - Chaque membre de l'équipe a son propre compte (adresse e-mail et mot de passe).
+  - Un compte est créé par un administrateur existant, dans « Équipe >
+    Administrateurs ». Les mots de passe ne doivent jamais être partagés par écrit dans
+    des documents.
+  - Une fois connecté, on le reste même si on recharge la page, pendant 24 heures ou
+    jusqu'à ce qu'on clique sur « Déconnexion ».
+
+----------------------------------------------------------------------
+3.2 L'organisation du panel
+----------------------------------------------------------------------
+
+Le menu à gauche regroupe les rubriques :
+
+  CATALOGUE
+    - Plantes : les fiches botaniques.
+    - Maladies : les maladies et symptômes, par pays.
+    - Urgences : les situations d'urgence (affichées en rouge dans l'application).
+    - Vitamines et Méthodes : rubriques secondaires (non visibles depuis l'accueil de
+      l'application pour l'instant).
+  ASSOCIATIONS
+    - Recettes : le lien entre une maladie et une plante, avec la préparation, la
+      posologie et les textes à écouter.
+    - Noms locaux : le nom d'une plante dans une langue, avec un enregistrement
+      possible.
+    - Photos : les images des plantes.
+    - Méthodes associées, Sources de vitamines : rubriques secondaires.
+  RÉFÉRENTIELS
+    - Pays et Langues.
+  ÉQUIPE
+    - Administrateurs.
+
+Chaque rubrique est un tableau avec une recherche, et pour chaque ligne trois
+boutons : consulter (œil), modifier (crayon), supprimer (corbeille). Les photos s'y
+affichent en petites images, et les enregistrements avec un lecteur.
+
+----------------------------------------------------------------------
+3.3 Ajouter une nouvelle plante, étape par étape
+----------------------------------------------------------------------
+
+  1. Vérifier que le pays existe (Référentiels > Pays) et que les langues des noms
+     locaux existent (Référentiels > Langues). Sinon, les ajouter.
+  2. Catalogue > Plantes > Ajouter : nom français, nom scientifique, description,
+     répartition, astuces pour la reconnaître, partie utile, contre-indications, effets
+     indésirables, mise en garde, références.
+  3. Associations > Photos > Ajouter : choisir la plante, puis « Choisir une photo »
+     sur l'ordinateur. La photo est envoyée automatiquement, un aperçu s'affiche.
+     Remplir le CRÉDIT (auteur, licence, source) si la photo vient d'internet.
+     Formats acceptés : JPEG, PNG, WebP, 10 Mo maximum.
+  4. Associations > Noms locaux > Ajouter : la plante, la langue, le nom (plusieurs
+     variantes séparées par « / »). On peut ajouter un enregistrement de la
+     prononciation avec « Choisir un fichier audio » (MP3, M4A, WAV, OGG, 20 Mo max.).
+  5. Si la maladie n'existe pas encore : Catalogue > Maladies (ou Urgences) > Ajouter,
+     avec son pays et ses règles d'hygiène.
+  6. Associations > Recettes > Ajouter : la maladie, la plante, la méthode de
+     préparation, la posologie, les règles d'hygiène et d'alimentation, et :
+       - le narratif en français : le court texte lu à voix haute sur la fiche ;
+       - le narratif en fɔngbè : le même texte en fɔngbè, à faire valider ;
+       - l'enregistrement du narratif en fɔngbè : le seul moyen de l'entendre.
+  7. Ouvrir l'application : la plante est déjà visible dans Plantes, dans la maladie,
+     et dans la recherche.
+
+----------------------------------------------------------------------
+3.4 Les urgences
+----------------------------------------------------------------------
+
+  - Pour créer une urgence : Catalogue > Urgences > Ajouter.
+  - Pour transformer une maladie existante en urgence : la modifier (crayon) et cocher
+    « Urgence : affichée en rouge dans l'app ».
+  - Une urgence apparaît en rouge dans la liste Maladie de l'application, avec « À
+    savoir avant tout ».
+
+----------------------------------------------------------------------
+3.5 Les photos trouvées sur internet
+----------------------------------------------------------------------
+
+On peut utiliser des photos libres de droits, par exemple de Wikimedia Commons, à
+condition de respecter leur licence :
+  - les licences « CC BY » et « CC BY-SA » obligent à citer l'auteur et la licence :
+    c'est le rôle du champ « Crédit », affiché sous la photo dans l'application ;
+  - « domaine public » et « CC0 » : libres, mais citer la source reste une bonne
+    pratique ;
+  - les photos marquées « NC » (pas d'usage commercial) ou « ND » (pas de
+    modification) sont à éviter.
+Exemple de crédit : « Ivar Leidus, CC BY-SA 4.0, Wikimedia Commons ».
+
+----------------------------------------------------------------------
+3.6 Supprimer
+----------------------------------------------------------------------
+
+  - Supprimer une plante supprime aussi ses photos, noms locaux et recettes.
+  - Supprimer une maladie supprime ses recettes.
+  - Un pays ou une langue encore utilisés ne peuvent pas être supprimés.
+  - Une suppression est définitive ; il n'y a pas de corbeille.
+
+
+======================================================================
+4. CE QU'IL Y A DANS L'APPLICATION AUJOURD'HUI
+======================================================================
+
+Contenu de test, repris de la maquette validée avec le client :
+  - 2 pays : Bénin (75 plantes, 71 maladies) et Sénégal (6 plantes, 6 maladies) ;
+  - 75 plantes, 77 maladies, 183 recettes ;
+  - un texte à écouter en français pour chaque recette, et un brouillon en fɔngbè pour
+    presque toutes ;
+  - 123 noms locaux (anglais, fon, yoruba, goun, dendi) ;
+  - 10 photos (les 10 premières plantes de la liste), sous licence libre ;
+  - aucune urgence marquée pour l'instant, aucun enregistrement audio.
+
+
+======================================================================
+5. CE QUI SE PASSE EN COULISSES (VERSION SIMPLE)
+======================================================================
+
+  - Tout le contenu est rangé dans une base de données, sur un serveur.
+  - L'application ne fait que LIRE ce contenu : personne ne peut le modifier depuis un
+    téléphone.
+  - Le panel LIT et MODIFIE ce contenu, uniquement après connexion.
+  - Les photos et enregistrements sont stockés chez un hébergeur de fichiers
+    (Cloudinary) ; la base garde seulement leur adresse.
+  - L'application télécharge des versions allégées des photos, pour économiser les
+    données mobiles.
+
+Pendant la phase de test, tout est hébergé sur des offres gratuites :
+  - serveur : Render ; base de données : Neon ; fichiers : Cloudinary ; panel : Vercel ;
+  - un service de rappel appelle le serveur toutes les 5 minutes pour éviter qu'il ne
+    s'endorme.
+L'hébergement de la version publique sera choisi avec les responsables du projet.
+
+
+======================================================================
+6. CE QUI N'EXISTE PAS ENCORE
+======================================================================
+
+  - Utilisation sans internet.
+  - Comptes utilisateurs, favoris, historique.
+  - Questionnaire de suivi 48 heures après une recette (prévu, mis de côté pour
+    l'instant).
+  - Fiches traduites en anglais ou en fɔngbè (le contenu reste en français).
+  - Enregistrements en fɔngbè, validation des textes fɔngbè, photos des autres
+    plantes.
+  - Publication sur le Play Store et l'App Store (l'application de test se partage en
+    fichier APK, Android uniquement).
+
+
+======================================================================
+7. QUESTIONS FRÉQUENTES
+======================================================================
+
+Q : Faut-il un compte pour utiliser l'application ?
+R : Non. L'application est libre d'accès. Seule l'équipe a un compte, pour le panel.
+
+Q : L'application peut-elle remplacer un médecin ?
+R : Non. Elle informe sur des usages traditionnels. Elle le rappelle à l'ouverture et
+    sur chaque écran. En cas d'urgence ou de doute, il faut consulter.
+
+Q : Pourquoi certaines fiches n'ont pas de photo ?
+R : Les photos sont ajoutées par l'équipe dans le panel. Pour le test, seules 10 plantes
+    en ont. Les autres affichent « Aucune photo disponible ».
+
+Q : Pourquoi n'entend-on rien en fɔngbè ?
+R : Aucun téléphone ne sait lire le fɔngbè. Il faut des enregistrements de voix
+    humaine, à ajouter dans le panel (noms locaux et narratifs des recettes).
+
+Q : Une modification dans le panel est-elle visible tout de suite ?
+R : Oui, dès l'enregistrement. Il suffit de rouvrir ou de rafraîchir l'écran dans
+    l'application.
+
+Q : Pourquoi l'application met parfois une minute à s'ouvrir ?
+R : Pendant le test, le serveur gratuit s'endort quand personne ne l'utilise. Un
+    service le réveille toutes les 5 minutes, mais un délai peut encore arriver. Ce
+    ne sera pas le cas avec un hébergement payant.
+
+Q : Peut-on ajouter un pays ?
+R : Oui : Référentiels > Pays dans le panel, puis ses maladies et recettes. Le pays
+    devient sélectionnable dans l'application dès qu'il a au moins une recette.
+
+Q : Où trouver le détail technique ?
+R : Dans le même dossier : « parcours-user-illustre.md » (écran par écran),
+    « api-client.md » et « api-admin.md » (pour les développeurs). La liste des
+    services du serveur est aussi consultable en ligne :
+    https://afro-mansin-api.onrender.com/docs

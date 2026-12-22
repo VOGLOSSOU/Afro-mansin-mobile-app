@@ -2,14 +2,18 @@
 
 Application mobile Flutter (Android + iOS) de **plantes médicinales africaines**, pensée pour
 être utilisable sans savoir bien lire. Au premier lancement, l'utilisateur choisit sa langue
-(français, fɔngbè ou anglais) et active ou non le guidage audio. Il retrouve ensuite le Bénin
-sélectionné par défaut, peut changer de pays dans le header, puis choisit une maladie, une
-urgence ou une vitamine et arrive sur la fiche d'une plante : noms en langues locales (fon,
-yoruba, adja, dendi…) avec audio, photos, recette, posologie et mises en garde. Le suivi post-utilisation à 48 h reste reporté et ne fait pas partie
-des parcours actuellement intégrés.
+(français, fɔngbè ou anglais) et le guidage vocal sur le même écran, puis découvre l'app en 4
+pages. L'accueil propose **Maladie / Plantes / Pays**, une recherche (noms français,
+scientifiques et locaux, maladies) et un micro. La fiche d'une plante donne ses noms en langues
+locales, un narratif lu à voix haute, ses photos avec crédit, la recette, la posologie et les
+précautions. Le suivi post-utilisation à 48 h reste reporté.
 
-> Ce dépôt contient **uniquement l'app mobile**. Le backend, l'API et le serveur sont développés
-> ailleurs. L'app ne fait que consommer l'API.
+**Documentation complète du projet**, lisible en ligne (un lien suffit) :
+`https://afro-mansin-api.onrender.com/guides`. Présentation sans jargon :
+[docs_api/comment-fonctionne-ama.txt](docs_api/comment-fonctionne-ama.txt).
+
+> Ce dépôt contient **uniquement l'app mobile**. L'API (NestJS) et le panel d'administration (React)
+> sont dans leurs propres dépôts. L'app ne fait que lire l'API, sans compte.
 
 Projet anciennement nommé **Afro Mansìn**. Le client a abandonné ce nom, le nouveau nom est **Ama**
 (« feuille » en fon). Voir [Nom et identifiants](#nom-et-identifiants) : les identifiants
@@ -31,11 +35,11 @@ techniques portent encore l'ancien nom.
 | Thème et charte graphique | ✅ |
 | Parcours de la maquette « retours client » : accueil Maladie / Plantes / Pays, écran Pays (pays sans données grisés), plantes du pays, recherche plantes + noms locaux + maladies sur tous les écrans, 🏠, fiche plante dans l'ordre de la maquette | ✅ |
 | Entrée vocale (micro → orientation directe ou propositions) | ✅ dictée FR/EN + saisie de secours ; fɔngbè complet à prévoir côté serveur |
-| Narratif de la recette (FR lu à voix haute, fɔngbè avec enregistrement) | ✅ dans l'app, le backend et l'admin ; actif après déploiement du backend |
-| Pays global mémorisé → maladie/vitamine/urgence → fiche plante ou méthode | ✅ GET publics sur l’API (Render) |
-| Noms locaux, photos et audio | ✅ champs absents gérés ; lecture HTTPS si une URL audio est renseignée |
+| Narratif de la recette (FR lu à voix haute, fɔngbè avec enregistrement) | ✅ 183 narratifs FR en base de test ; enregistrements fɔngbè à fournir |
+| Pays mémorisé → maladie (urgences en rouge) ou plantes du pays → fiche plante avec recette | ✅ GET publics sur l’API (Render) |
+| Noms locaux, photos (avec crédit, version allégée) et audio | ✅ champs absents gérés ; HTTPS uniquement |
 | Suivi à 48 h (notification locale + questionnaire) | Reporté |
-| Icône de l'app | ⏳ en attente d'un logo haute résolution (voir [Logo](#logo)) |
+| Icône de l'app « Ama » et nom sous l'icône | ✅ générée depuis `design/logo/1-icone-app.png` (version vectorielle souhaitée, voir [Logo](#logo)) |
 
 ---
 
@@ -59,11 +63,11 @@ La base par défaut est `https://afro-mansin-api.onrender.com`, sans préfixe `/
 flutter run --dart-define=API_BASE_URL=https://votre-api.example.com
 ```
 
-Les IDs viennent des réponses de l’API, jamais de constantes de production dans le code de l’application. Les maladies ordinaires sont filtrées côté mobile pour contourner la conversion actuelle de `est_urgence=false` côté serveur. La recette et la fiche plante sont chargées séparément ; une fiche vitaminique ne reprend pas automatiquement une posologie de maladie.
+Les IDs viennent des réponses de l’API, jamais de constantes de production dans le code de l’application. La liste Maladie charge toutes les maladies du pays (urgences comprises, en rouge). La recette et la fiche plante sont chargées séparément. Délais réseau : 30 s pour se connecter, 75 s pour la réponse (réveil du serveur de test), avec un message après 6 s.
 
 Les nouvelles pages proposent recherche locale dans les listes, états vides, chargement, erreur réseau et reprise, ainsi que rafraîchissement par glissement. Les détails sont conservés en mémoire pour la session, sans cache disque du catalogue. Les noms dans les langues sont en Noto Sans, les noms scientifiques en italique. Aucun média n’est inventé quand les URL sont absentes.
 
-Scénarios disponibles au Bénin : Constipation et ses trois plantes, Brûlure thermique et sa méthode, Vitamine C et l’oranger. Voir [le parcours illustré](docs_api/parcours-user-illustre.md) et [la note d’intégration mobile](docs_api/integration-mobile.md).
+Catalogue de test (22/12/2026) : Bénin (75 plantes, 71 maladies) et Sénégal (6 plantes), 183 recettes avec narratifs, 10 photos. Voir [le parcours illustré](docs_api/parcours-user-illustre.md) et [la note d’intégration mobile](docs_api/integration-mobile.md).
 
 ### Vérifications avant commit / release
 
@@ -125,7 +129,7 @@ lib/
     ├── splash/                     # Splash animé → première étape non faite, ou accueil
     ├── preferences/                # Langue, audio, onboarding vu (shared_preferences)
     ├── onboarding/                 # 4 pages : le parcours de l'app, puis la phrase de sécurité
-    ├── home/                       # Entrées des trois parcours et recherche
+    ├── home/                       # Accueil : Maladie / Plantes / Pays, recherche et micro
     └── catalogue/                  # Entités, repository, providers, listes, fiches, textes FR/EN
 ```
 
@@ -248,9 +252,14 @@ Phrase de contrôle des caractères : `Amavivɛ ɖɔ Ɖɛ Ɔ ẹ ọ ṣ ǹ ɛ̀
 - `design/logo/` : déclinaisons pour la communication (non embarquées dans l'app), dont les
   versions sur fond vert en 1024 × 1024.
 
-⚠️ La source ne fait qu'environ 280 × 370 px par logo. C'est suffisant pour le splash Flutter,
-**pas pour l'icône de l'app** (iOS exige 1024 × 1024) ni pour l'impression. Il faut une
-version vectorisée (SVG) ou haute résolution du symbole avant de générer les icônes.
+- `assets/launcher/` : images sources de l'**icône de l'app** (feuille sur fond crème, tirée de
+  `design/logo/1-icone-app.png`), générées en toutes tailles Android/iOS par
+  `dart run flutter_launcher_icons` (configuration en bas du `pubspec.yaml`).
+
+⚠️ La source ne fait qu'environ 280 × 370 px par logo : l'icône est agrandie. Le rendu est propre
+à taille d'icône, mais une version vectorisée (SVG) du symbole est souhaitée pour l'App Store et
+l'impression. Après régénération des icônes, vérifier que `ios/Runner.xcodeproj/project.pbxproj`
+n'a pas été modifié par erreur (défaut connu de l'outil).
 
 ### Splash natif
 
@@ -289,7 +298,8 @@ Cible envisagée : `com.<domaine-du-client>.app`, à caler sur le nom de domaine
 | `ECHANTILLON_BASE APP EXCEL.xlsx` | Échantillon de données réelles (3 fiches plantes, constipation) |
 | [modele-donnees.md](modele-donnees.md) | Modèle de données déduit des deux sources ci-dessus. Côté app, il donne la forme attendue des entités `domain/`, pas un schéma à implémenter |
 | [FLUTTER_ARCHITECTURE_GUIDE.md](FLUTTER_ARCHITECTURE_GUIDE.md) | Règles d'architecture à respecter |
-| `design/prototype/prototype-retours-client.html` | Prototype web reçu avec les retours de la première présentation (langue, narration, fiches). Référence visuelle, pas une spécification |
+| `design/prototype/prototype-retours-client.html` | Maquette « retours client » : **référence du parcours actuel** (accueil Maladie / Plantes / Pays, fiche plante) et source du catalogue importé (183 lignes) |
+| [docs_api/](docs_api/) | Copies de la doc du backend (présentation, parcours, guide API client) et note d'intégration mobile ; version à jour en ligne sur `/guides` |
 
 ## Points ouverts
 
@@ -297,9 +307,9 @@ Cible envisagée : `com.<domaine-du-client>.app`, à caler sur le nom de domaine
 - **Hors-ligne** : reporté. Voir [Connexion internet requise](#connexion-internet-requise).
 - **Notifications et suivi** : reportés ; aucune permission ni promesse de rappel dans l’onboarding actuel.
 - **Fɔngbè** : relecture des textes existants et traduction du catalogue par un locuteur natif ;
-  enregistrement des 7 mp3 listés dans [assets/audio/README.md](assets/audio/README.md).
-- **Narratif des recettes** : à saisir dans l'admin (français, fɔngbè validé, enregistrement fon)
-  une fois le backend déployé.
+  enregistrement des 8 mp3 listés dans [assets/audio/README.md](assets/audio/README.md).
+- **Narratif des recettes** : 183 narratifs français importés ; brouillons fɔngbè à faire valider
+  et enregistrements fɔngbè à ajouter dans l'admin.
 - **Accueil** : aligné sur la maquette (« Maladie / Plantes / Pays ») le 22/12/2026. Les urgences
   sont dans la liste Maladie ; la rubrique Vitamines n'a plus d'entrée sur l'accueil (lien et
   recherche vocale seulement).

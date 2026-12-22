@@ -14,7 +14,7 @@ Ce document permet de construire le site ou l’application grand public. Toutes
 ## Conventions communes
 
 - Base de production : `https://afro-mansin-api.onrender.com` ; en local : `http://localhost:3000`. Aucun préfixe `/api`.
-- Version documentaire : 18 octobre 2026, fondée sur les contrôleurs, services, DTO et le schéma Prisma du dépôt. Les exemples sont illustratifs, pas une copie de la base de production ; remplacer les identifiants par ceux réellement obtenus.
+- Version documentaire : 22 décembre 2026, fondée sur les contrôleurs, services, DTO et le schéma Prisma du dépôt. Les exemples sont illustratifs ; remplacer les identifiants par ceux réellement obtenus. Le parcours écran par écran de l’app mobile est décrit dans [parcours-user-illustre.md](parcours-user-illustre.md).
 - Corps de requête : JSON avec `Content-Type: application/json`. Les noms des propriétés sont en `snake_case`.
 - Les listes sont des tableaux JSON directs, sans enveloppe `data`, sans pagination ni total. Une liste vide renvoie `[]` avec HTTP 200.
 - Les identifiants de chemin sont des entiers ; utiliser les identifiants existants. Les chemins composites respectent exactement l’ordre indiqué.
@@ -64,7 +64,7 @@ Le contenu exact des messages de conflit varie selon l’entité ; traiter d’a
 
 ## Particularité du filtre `est_urgence`
 
-Corrigé le 10 décembre 2026 (effectif après le prochain déploiement) : le filtre accepte `true`/`1` et `false`/`0`, et refuse toute autre valeur avec une erreur 400. `?est_urgence=true` renvoie les urgences, `?est_urgence=false` les maladies ordinaires, et sans ce paramètre toutes les maladies du pays sont renvoyées.
+Corrigé le 10 décembre 2026 et déployé : le filtre accepte `true`/`1` et `false`/`0`, et refuse toute autre valeur avec une erreur 400. `?est_urgence=true` renvoie les urgences, `?est_urgence=false` les maladies ordinaires, et sans ce paramètre toutes les maladies du pays sont renvoyées.
 
 Avant cette correction, le DTO utilisait `@Type(() => Boolean)` et `"false"` était converti en `true`. Un client qui filtre encore `est_urgence === false` côté interface après `GET /maladies?id_contree=1` continue de fonctionner, avec l’ancienne et la nouvelle version du serveur. Le même correctif s’applique à `en_attente` sur `GET /suivis-utilisation`.
 
@@ -80,54 +80,84 @@ Ce contrôleur renvoie un état statique du processus ; il n’exécute pas de r
 
 ## Parcours et appels à enchaîner
 
-### Accueil et sélection du pays
+Ces enchaînements sont ceux de l’app mobile Ama (accueil **Maladie / Plantes / Pays**, maquette
+« retours client »). Les identifiants d’exemple sont ceux de la base de test au 22/12/2026
+(Bénin = 2, Constipation = 2, Ail = 11, recette Ail = 18) : toujours utiliser ceux renvoyés par l’API.
 
-`GET /contrees` renvoie les pays ; conserver `id_contree` dans l’état de navigation. Les trois rubriques Maladies, Urgences et Vitamines sont des éléments d’interface, pas trois ressources d’accueil distinctes. `GET /langues` permet de connaître les langues disponibles globalement ; une plante peut n’avoir qu’une partie de leurs noms/audio.
+### Pays
 
-### Maladies → plantes → recette
+`GET /contrees` renvoie les pays ; conserver `id_contree` dans l’état de navigation (l’app le
+mémorise et revient au Bénin, par son nom, s’il disparaît). Pour savoir quels pays ont des
+données et combien de plantes, compter les plantes distinctes de `GET /indications` par
+`indication.maladie.id_contree` ; un pays sans recette est affiché « bientôt ».
 
-1. `GET /maladies?id_contree=1&est_urgence=false` : charger les maladies ordinaires du pays (voir la particularité du filtre ci-dessus pour les serveurs non mis à jour).
-2. `GET /maladies/1` : afficher `regles_hygiene`, les `indications` et leurs objets `plante`. Conserver l’`id_indication` choisi.
-3. `GET /indications/1` : obtenir la préparation, la posologie, les règles et le narratif propres à cette recette, avec maladie et plante scalaires.
-4. `GET /plantes/1` avec l’`id_plante` de cette indication : obtenir les photos, les noms locaux/langues et les autres indications.
-5. Composer l’écran avec la recette sélectionnée et la fiche plante. Les photos/noms ne sont pas imbriqués dans `GET /indications/1`.
+### Maladie → plantes → fiche
 
-Alternative à l’étape 2 : `GET /indications?id_maladie=1`. Pour vérifier un couple précis : `GET /indications?id_maladie=1&id_plante=1` renvoie un tableau de zéro ou un élément grâce à l’unicité du couple, jamais un objet direct.
+1. `GET /maladies?id_contree=2` : **toutes** les maladies du pays, urgences comprises (les
+   urgences ont `est_urgence: true` ; l’app les affiche en rouge dans la même liste).
+   `?est_urgence=true` ou `false` permet de filtrer si besoin.
+2. `GET /maladies/2` : afficher `regles_hygiene`, les `indications` (recettes) avec leur `plante`,
+   et `indications_methode` (méthodes non végétales). Conserver l’`id_indication` choisi.
+3. `GET /indications/<id>` : préparation, posologie, règles et **narratifs** de cette recette,
+   avec maladie et plante scalaires.
+4. `GET /plantes/<id_plante>` : photos (avec `credit`), noms locaux avec leur langue, et toutes
+   les indications de la plante.
+5. Composer la fiche : plante + recette choisie. Les photos et noms ne sont pas imbriqués dans
+   `GET /indications/<id>`.
 
-« Autres recettes » : utiliser `GET /plantes/1` → `indications` ou `GET /indications?id_plante=1`. Les indications de la plante peuvent concerner plusieurs pays : filtrer sur `indication.maladie.id_contree` si la navigation doit rester dans le pays choisi. Ne pas reprendre la recette d’une autre maladie automatiquement.
+« Autres plantes contre la même maladie » : `GET /maladies/<id_maladie>` → `indications` dont
+`id_plante` diffère. « Autres recettes de la plante » : `GET /plantes/<id>` → `indications`,
+à filtrer sur `maladie.id_contree` pour rester dans le pays. Variante :
+`GET /indications?id_maladie=2` ou `GET /indications?id_plante=11` ; le couple
+`?id_maladie=…&id_plante=…` renvoie un tableau de zéro ou un élément.
 
-### Urgences → plante ou méthode
+### Plantes du pays
 
-1. `GET /maladies?id_contree=1&est_urgence=true`.
-2. `GET /maladies/1` : lire `indications` pour les recettes de plantes et `indications_methode` pour les méthodes non végétales.
-3. Branche plante : suivre le même enchaînement indication puis plante que ci-dessus.
-4. Branche méthode : `GET /indications-methode/1/1` avec l’identifiant maladie puis méthode. Afficher la `description` de l’association lorsqu’elle est renseignée, et les informations de l’objet `methode`.
-5. `GET /methodes/1` est disponible pour consulter la description générale et ses maladies associées.
+Il n’y a pas de filtre « pays » sur `/plantes` (une plante n’appartient pas à un pays : ce sont ses
+recettes qui y sont rattachées). L’app fait :
 
-Ne pas considérer toutes les méthodes d’un pays comme liées à l’urgence sélectionnée : utiliser l’association. L’API ne garantit pas que les associations ont été saisies dans le même pays ni que la maladie est marquée urgente ; la cohérence éditoriale doit être vérifiée à la saisie.
+1. `GET /indications` : toutes les recettes, chacune avec `maladie` (donc `id_contree`) et `plante`.
+2. Garder les recettes dont `maladie.id_contree` est le pays choisi, dédoublonner par plante,
+   trier par `nom_francais` ; mémoriser une `id_indication` par plante pour ouvrir sa fiche avec
+   une recette du pays.
+
+### Urgence → plante ou méthode
+
+Une urgence est une maladie avec `est_urgence: true` : même enchaînement que ci-dessus. Pour une
+méthode non végétale liée : `GET /indications-methode/<id_maladie>/<id_methode>` (afficher la
+`description` de l’association, puis celle de `methode`). Ne pas considérer toutes les méthodes du
+pays comme liées à l’urgence : utiliser l’association.
 
 ### Vitamines → plantes sources
 
-1. `GET /vitamines?id_contree=1`.
-2. `GET /vitamines/1` : afficher `sources[].plante` ; ou utiliser `GET /sources-vitamine?id_vitamine=1`.
-3. `GET /plantes/1` : charger les médias et noms locaux de la plante choisie.
-
-L’association vitamine/plante contient uniquement ses deux identifiants. Aucune posologie, quantité de vitamine ou préparation spécifique n’est définie. Les indications de la plante concernent des maladies : ne pas les présenter comme une recette vitaminique.
+Rubrique conservée dans l’API (et dans l’app via liens directs), sans entrée sur l’accueil.
+`GET /vitamines?id_contree=2`, puis `GET /vitamines/<id>` → `sources[].plante`, puis
+`GET /plantes/<id>`. L’association vitamine/plante n’a ni posologie ni préparation : ne pas
+présenter les indications de la plante comme une recette vitaminique.
 
 ### Affichage de la fiche plante
 
 - Identité : `nom_francais`, `nom_scientifique`, `famille`.
-- Reconnaissance : `description`, `repartition`, `reconnaissance_astuces`, `partie_utile` et `photos`.
-- Noms : `noms_locaux[].nom_local` et `noms_locaux[].langue.nom` ; lire `audio_url` seulement si non null.
-- Précautions : `contre_indications`, `effets_indesirables_connus`, `mise_en_garde_speciale` ; références : `reference_bibliographique`.
-- La mise en garde est un texte ; aucun champ audio dédié n’existe pour elle.
-- Les médias sont des URL externes à afficher/lire par le client ; l’API ne renvoie pas les fichiers binaires et ne garantit pas leur disponibilité.
-- Masquer ou indiquer « non renseigné » pour les champs nulls ; prévoir les collections vides.
-- L’avertissement général prévu par la maquette doit être porté par l’interface : aucun champ global de disclaimer n’est renvoyé par ces endpoints.
+- Reconnaissance : `description`, `repartition`, `reconnaissance_astuces`, `partie_utile`, `photos`.
+- Photos : `url` (HTTPS, souvent `https://res.cloudinary.com/…`) et `credit` à afficher sous
+  l’image. Pour une photo Cloudinary, une version allégée s’obtient en insérant
+  `w_800,c_limit,q_auto,f_auto/` après `/image/upload/`.
+- Noms : `noms_locaux[].nom_local` et `noms_locaux[].langue.nom` ; lire `audio_url` seulement si
+  non null.
+- Narratif (dans la recette) : `narratif_francais` (lu par la voix du téléphone),
+  `narratif_fon` (brouillon à faire valider) et `narratif_fon_audio_url` (seul moyen d’entendre
+  le fɔngbè : aucune voix de synthèse ne le prononce).
+- Précautions : `contre_indications`, `effets_indesirables_connus`, `mise_en_garde_speciale` ;
+  références : `reference_bibliographique`.
+- Masquer ou indiquer « non renseigné » pour les champs null ; prévoir les collections vides.
+- L’avertissement médical est porté par l’interface : aucun champ global ne le renvoie.
 
-### Recherche et limites du parcours courant
+### Recherche
 
-Pas de moteur de recherche serveur ni de pagination. Une recherche locale peut filtrer une liste déjà chargée ; envoyer `?search=...` ne déclenche aucune recherche. Pas d’authentification client, favoris, historique personnel, géolocalisation, téléchargement hors ligne ni notifications implémentés. Aucune action de suivi n’est nécessaire pour le périmètre produit actuel.
+Pas de moteur de recherche serveur ni de pagination : `?search=…` ne fait rien. L’app filtre
+localement `GET /plantes` (noms français, scientifiques et locaux) et
+`GET /maladies?id_contree=…` (noms). Pas d’authentification client, de favoris, d’historique, de
+géolocalisation ni de mode hors ligne.
 
 ## Dictionnaire des objets de sortie
 
