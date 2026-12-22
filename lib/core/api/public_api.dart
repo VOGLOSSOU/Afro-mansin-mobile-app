@@ -3,15 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'https://phytot-rapie-app-backend-production.up.railway.app',
+  defaultValue: 'https://afro-mansin-api.onrender.com',
 );
 
 final publicApiProvider = Provider<PublicApi>((ref) {
   final dio = Dio(
     BaseOptions(
       baseUrl: apiBaseUrl,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 20),
+      // Serveur de test gratuit (Render) : il s'endort après 15 min sans
+      // trafic et met jusqu'à une minute à se réveiller. Les délais couvrent
+      // ce réveil ; l'écran affiche un message si l'attente se prolonge.
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 75),
       headers: {'Accept': 'application/json'},
     ),
   );

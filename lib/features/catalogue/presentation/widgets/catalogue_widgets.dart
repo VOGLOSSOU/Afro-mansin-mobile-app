@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -69,9 +71,7 @@ class CatalogueAsync<T> extends ConsumerWidget {
     final strings = ref.watch(catalogueStringsProvider);
     return value.when(
       skipLoadingOnRefresh: false,
-      loading: () => Center(
-        child: CircularProgressIndicator(semanticsLabel: strings.loading),
-      ),
+      loading: () => const CatalogueLoading(),
       error: (error, _) {
         final offline = error is ApiFailure && error.isOffline;
         return CatalogueMessage(
@@ -82,6 +82,60 @@ class CatalogueAsync<T> extends ConsumerWidget {
         );
       },
       data: builder,
+    );
+  }
+}
+
+/// Indicateur de chargement. Si l'attente dépasse quelques secondes (réveil
+/// du serveur gratuit), un message explique qu'il faut patienter.
+class CatalogueLoading extends ConsumerStatefulWidget {
+  const CatalogueLoading({super.key});
+
+  static const slowAfter = Duration(seconds: 6);
+
+  @override
+  ConsumerState<CatalogueLoading> createState() => _CatalogueLoadingState();
+}
+
+class _CatalogueLoadingState extends ConsumerState<CatalogueLoading> {
+  Timer? _timer;
+  bool _slow = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(CatalogueLoading.slowAfter, () {
+      if (mounted) setState(() => _slow = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = ref.watch(catalogueStringsProvider);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(semanticsLabel: strings.loading),
+            if (_slow) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                strings.slowLoading,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

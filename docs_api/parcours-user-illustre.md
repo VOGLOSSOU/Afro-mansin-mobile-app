@@ -3,7 +3,7 @@
 Ce document montre ce qu’un utilisateur peut consulter avec le catalogue actuel. Les écrans et boutons ci-dessous illustrent la future interface ; les données proviennent de réponses réelles de l’API publique, pas d’un frontend déjà livré.
 
 - Relevé : 18 octobre 2026, heure de référence Africa/Porto-Novo.
-- Base : https://phytot-rapie-app-backend-production.up.railway.app
+- Base : https://afro-mansin-api.onrender.com
 - Accès : GET publics uniquement, aucun compte ni token nécessaire.
 - Aucune donnée modifiée, aucun appel aux comptes admin ou au suivi.
 - Mise à jour : ajout en production d’une urgence, d’une méthode et de la vitamine C avec sa plante source. Les réponses initiales en annexe restent un relevé historique ; les réponses complémentaires sont dans la dernière section.
@@ -83,7 +83,7 @@ L’utilisateur voit trois entrées : **Maladies**, **Urgences**, **Vitamines**.
 
 ### Écran 2 - Choix du pays
 
-[`GET /contrees`](https://phytot-rapie-app-backend-production.up.railway.app/contrees) renvoie :
+[`GET /contrees`](https://afro-mansin-api.onrender.com/contrees) renvoie :
 
 ```json
 [{"id_contree":1,"nom":"Bénin"}]
@@ -93,7 +93,7 @@ Afficher **Bénin**, puis conserver `id_contree=1` dans la navigation. Le pays e
 
 ### Écran 3 - Choix de la maladie
 
-[`GET /maladies?id_contree=1`](https://phytot-rapie-app-backend-production.up.railway.app/maladies?id_contree=1) renvoyait, avant l’ajout de l’urgence :
+[`GET /maladies?id_contree=1`](https://afro-mansin-api.onrender.com/maladies?id_contree=1) renvoyait, avant l’ajout de l’urgence :
 
 ```json
 [
@@ -111,7 +111,7 @@ La réponse actuelle contient également **Brûlure thermique**, avec `est_urgen
 
 ### Écran 4 - Choix d’une plante pour la constipation
 
-[`GET /maladies/1`](https://phytot-rapie-app-backend-production.up.railway.app/maladies/1) contient `contree`, `indications[].plante` et `indications_methode`. Pour cette maladie, les trois indications sont :
+[`GET /maladies/1`](https://afro-mansin-api.onrender.com/maladies/1) contient `contree`, `indications[].plante` et `indications_methode`. Pour cette maladie, les trois indications sont :
 
 | Choix affiché | Nom scientifique | ID plante | ID recette | Action |
 |---|---|---|---|---|
@@ -152,7 +152,7 @@ Les contenus ci-dessous reprennent les valeurs de production. Seuls les retours 
 
 Navigation : **Maladies > Bénin > Constipation > Séné africain**.
 
-Fiche : [`GET /plantes/1`](https://phytot-rapie-app-backend-production.up.railway.app/plantes/1). Recette : [`GET /indications/1`](https://phytot-rapie-app-backend-production.up.railway.app/indications/1).
+Fiche : [`GET /plantes/1`](https://afro-mansin-api.onrender.com/plantes/1). Recette : [`GET /indications/1`](https://afro-mansin-api.onrender.com/indications/1).
 
 | Donnée de la fiche | Contenu renvoyé |
 |---|---|
@@ -191,7 +191,7 @@ Photos : **0**. Autres indications après exclusion de la recette actuelle : **0
 
 Navigation : **Maladies > Bénin > Constipation > Papayier**.
 
-Fiche : [`GET /plantes/3`](https://phytot-rapie-app-backend-production.up.railway.app/plantes/3). Recette : [`GET /indications/3`](https://phytot-rapie-app-backend-production.up.railway.app/indications/3).
+Fiche : [`GET /plantes/3`](https://afro-mansin-api.onrender.com/plantes/3). Recette : [`GET /indications/3`](https://afro-mansin-api.onrender.com/indications/3).
 
 | Donnée de la fiche | Contenu renvoyé |
 |---|---|
@@ -229,7 +229,7 @@ Photos : **0**. Autres indications après exclusion de la recette actuelle : **0
 
 Navigation : **Maladies > Bénin > Constipation > Orange(r) doux**.
 
-Fiche : [`GET /plantes/4`](https://phytot-rapie-app-backend-production.up.railway.app/plantes/4). Recette : [`GET /indications/5`](https://phytot-rapie-app-backend-production.up.railway.app/indications/5).
+Fiche : [`GET /plantes/4`](https://afro-mansin-api.onrender.com/plantes/4). Recette : [`GET /indications/5`](https://afro-mansin-api.onrender.com/indications/5).
 
 | Donnée de la fiche | Contenu renvoyé |
 |---|---|
@@ -359,7 +359,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /health - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/health)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/health)
 
 ```json
 {
@@ -373,7 +373,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /contrees - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/contrees)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/contrees)
 
 ```json
 [
@@ -389,7 +389,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /langues - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/langues)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/langues)
 
 ```json
 [
@@ -421,7 +421,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /plantes - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/plantes)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/plantes)
 
 ```json
 [
@@ -584,7 +584,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /maladies - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/maladies)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/maladies)
 
 ```json
 [
@@ -603,7 +603,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /vitamines - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/vitamines)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/vitamines)
 
 ```json
 []
@@ -614,7 +614,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /methodes - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/methodes)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/methodes)
 
 ```json
 []
@@ -625,7 +625,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /indications - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/indications)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/indications)
 
 ```json
 [
@@ -724,7 +724,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /indications-methode - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/indications-methode)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/indications-methode)
 
 ```json
 []
@@ -735,7 +735,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /sources-vitamine - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/sources-vitamine)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/sources-vitamine)
 
 ```json
 []
@@ -746,7 +746,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /noms-locaux - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/noms-locaux)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/noms-locaux)
 
 ```json
 [
@@ -858,7 +858,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /photos-plante - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/photos-plante)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/photos-plante)
 
 ```json
 []
@@ -869,7 +869,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /contrees/1 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/contrees/1)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/contrees/1)
 
 ```json
 {
@@ -883,7 +883,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /maladies?id_contree=1 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/maladies?id_contree=1)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/maladies?id_contree=1)
 
 ```json
 [
@@ -902,7 +902,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /maladies/1 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/maladies/1)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/maladies/1)
 
 ```json
 {
@@ -992,7 +992,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /maladies?id_contree=1&est_urgence=true - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/maladies?id_contree=1&est_urgence=true)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/maladies?id_contree=1&est_urgence=true)
 
 ```json
 []
@@ -1003,7 +1003,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /vitamines?id_contree=1 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/vitamines?id_contree=1)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/vitamines?id_contree=1)
 
 ```json
 []
@@ -1014,7 +1014,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /methodes?id_contree=1 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/methodes?id_contree=1)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/methodes?id_contree=1)
 
 ```json
 []
@@ -1025,7 +1025,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /plantes/4 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/plantes/4)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/plantes/4)
 
 ```json
 {
@@ -1099,7 +1099,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /plantes/3 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/plantes/3)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/plantes/3)
 
 ```json
 {
@@ -1173,7 +1173,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /plantes/1 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/plantes/1)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/plantes/1)
 
 ```json
 {
@@ -1257,7 +1257,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /indications/1 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/indications/1)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/indications/1)
 
 ```json
 {
@@ -1296,7 +1296,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /indications/3 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/indications/3)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/indications/3)
 
 ```json
 {
@@ -1335,7 +1335,7 @@ Ces blocs conservent les sorties JSON exactes du relevé initial, avant l’ajou
 <details>
 <summary>GET /indications/5 - HTTP 200</summary>
 
-[Ouvrir cet endpoint](https://phytot-rapie-app-backend-production.up.railway.app/indications/5)
+[Ouvrir cet endpoint](https://afro-mansin-api.onrender.com/indications/5)
 
 ```json
 {
@@ -1379,7 +1379,7 @@ Les 5 créations ont répondu 201 et les 8 GET suivants ont répondu 200. Aucun 
 <details>
 <summary>GET /maladies?id_contree=1&est_urgence=true - HTTP 200 après insertion</summary>
 
-[Ouvrir](https://phytot-rapie-app-backend-production.up.railway.app/maladies?id_contree=1&est_urgence=true)
+[Ouvrir](https://afro-mansin-api.onrender.com/maladies?id_contree=1&est_urgence=true)
 
 ```json
 [
@@ -1398,7 +1398,7 @@ Les 5 créations ont répondu 201 et les 8 GET suivants ont répondu 200. Aucun 
 <details>
 <summary>GET /maladies/2 - HTTP 200 après insertion</summary>
 
-[Ouvrir](https://phytot-rapie-app-backend-production.up.railway.app/maladies/2)
+[Ouvrir](https://afro-mansin-api.onrender.com/maladies/2)
 
 ```json
 {
@@ -1433,7 +1433,7 @@ Les 5 créations ont répondu 201 et les 8 GET suivants ont répondu 200. Aucun 
 <details>
 <summary>GET /methodes/1 - HTTP 200 après insertion</summary>
 
-[Ouvrir](https://phytot-rapie-app-backend-production.up.railway.app/methodes/1)
+[Ouvrir](https://afro-mansin-api.onrender.com/methodes/1)
 
 ```json
 {
@@ -1467,7 +1467,7 @@ Les 5 créations ont répondu 201 et les 8 GET suivants ont répondu 200. Aucun 
 <details>
 <summary>GET /indications-methode/2/1 - HTTP 200 après insertion</summary>
 
-[Ouvrir](https://phytot-rapie-app-backend-production.up.railway.app/indications-methode/2/1)
+[Ouvrir](https://afro-mansin-api.onrender.com/indications-methode/2/1)
 
 ```json
 {
@@ -1495,7 +1495,7 @@ Les 5 créations ont répondu 201 et les 8 GET suivants ont répondu 200. Aucun 
 <details>
 <summary>GET /vitamines?id_contree=1 - HTTP 200 après insertion</summary>
 
-[Ouvrir](https://phytot-rapie-app-backend-production.up.railway.app/vitamines?id_contree=1)
+[Ouvrir](https://afro-mansin-api.onrender.com/vitamines?id_contree=1)
 
 ```json
 [
@@ -1512,7 +1512,7 @@ Les 5 créations ont répondu 201 et les 8 GET suivants ont répondu 200. Aucun 
 <details>
 <summary>GET /vitamines/1 - HTTP 200 après insertion</summary>
 
-[Ouvrir](https://phytot-rapie-app-backend-production.up.railway.app/vitamines/1)
+[Ouvrir](https://afro-mansin-api.onrender.com/vitamines/1)
 
 ```json
 {
@@ -1551,7 +1551,7 @@ Les 5 créations ont répondu 201 et les 8 GET suivants ont répondu 200. Aucun 
 <details>
 <summary>GET /sources-vitamine/1/4 - HTTP 200 après insertion</summary>
 
-[Ouvrir](https://phytot-rapie-app-backend-production.up.railway.app/sources-vitamine/1/4)
+[Ouvrir](https://afro-mansin-api.onrender.com/sources-vitamine/1/4)
 
 ```json
 {
@@ -1584,7 +1584,7 @@ Les 5 créations ont répondu 201 et les 8 GET suivants ont répondu 200. Aucun 
 <details>
 <summary>GET /plantes/4 - HTTP 200 après insertion</summary>
 
-[Ouvrir](https://phytot-rapie-app-backend-production.up.railway.app/plantes/4)
+[Ouvrir](https://afro-mansin-api.onrender.com/plantes/4)
 
 ```json
 {

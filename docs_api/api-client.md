@@ -13,7 +13,7 @@ Ce document permet de construire le site ou l’application grand public. Toutes
 
 ## Conventions communes
 
-- Base de production : `https://phytot-rapie-app-backend-production.up.railway.app` ; en local : `http://localhost:3000`. Aucun préfixe `/api`.
+- Base de production : `https://afro-mansin-api.onrender.com` ; en local : `http://localhost:3000`. Aucun préfixe `/api`.
 - Version documentaire : 18 octobre 2026, fondée sur les contrôleurs, services, DTO et le schéma Prisma du dépôt. Les exemples sont illustratifs, pas une copie de la base de production ; remplacer les identifiants par ceux réellement obtenus.
 - Corps de requête : JSON avec `Content-Type: application/json`. Les noms des propriétés sont en `snake_case`.
 - Les listes sont des tableaux JSON directs, sans enveloppe `data`, sans pagination ni total. Une liste vide renvoie `[]` avec HTTP 200.
@@ -733,7 +733,7 @@ La liste renvoie un tableau de ces objets avec uniquement les relations de liste
 ## Exemple d’intégration JavaScript
 
 ```js
-const BASE_URL = 'https://phytot-rapie-app-backend-production.up.railway.app';
+const BASE_URL = 'https://afro-mansin-api.onrender.com';
 
 async function getJson(path) {
   const response = await fetch(`${BASE_URL}${path}`);

@@ -28,6 +28,7 @@ abstract class CatalogueStrings {
 
   // États génériques
   String get loading;
+  String get slowLoading;
   String get offlineTitle;
   String get offlineMessage;
   String get unavailableTitle;
@@ -188,6 +189,9 @@ class _CatalogueStringsFr extends CatalogueStrings {
 
   @override
   String get loading => 'Chargement du catalogue';
+  @override
+  String get slowLoading =>
+      'Le serveur démarre, cela peut prendre jusqu’à une minute…';
   @override
   String get offlineTitle => 'Pas de connexion internet';
   @override
@@ -470,6 +474,9 @@ class _CatalogueStringsEn extends CatalogueStrings {
 
   @override
   String get loading => 'Loading the catalogue';
+  @override
+  String get slowLoading =>
+      'The server is starting up, this can take up to a minute…';
   @override
   String get offlineTitle => 'No internet connection';
   @override

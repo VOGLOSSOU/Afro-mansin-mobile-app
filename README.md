@@ -32,7 +32,7 @@ techniques portent encore l'ancien nom.
 | Accueil Maladie / Urgences / Vitamines + recherche locale des plantes | ✅ relié aux parcours |
 | Entrée vocale (micro → orientation directe ou propositions) | ✅ dictée FR/EN + saisie de secours ; fɔngbè complet à prévoir côté serveur |
 | Narratif de la recette (FR lu à voix haute, fɔngbè avec enregistrement) | ✅ dans l'app, le backend et l'admin ; actif après déploiement du backend |
-| Pays global mémorisé → maladie/vitamine/urgence → fiche plante ou méthode | ✅ GET publics sur l’API Railway |
+| Pays global mémorisé → maladie/vitamine/urgence → fiche plante ou méthode | ✅ GET publics sur l’API (Render) |
 | Noms locaux, photos et audio | ✅ champs absents gérés ; lecture HTTPS si une URL audio est renseignée |
 | Suivi à 48 h (notification locale + questionnaire) | Reporté |
 | Icône de l'app | ⏳ en attente d'un logo haute résolution (voir [Logo](#logo)) |
@@ -53,7 +53,7 @@ données.
 
 ### API et parcours intégrés
 
-La base par défaut est `https://phytot-rapie-app-backend-production.up.railway.app`, sans préfixe `/api` et sans token. Pour viser un autre environnement :
+La base par défaut est `https://afro-mansin-api.onrender.com`, sans préfixe `/api` et sans token. Pour viser un autre environnement :
 
 ```bash
 flutter run --dart-define=API_BASE_URL=https://votre-api.example.com
