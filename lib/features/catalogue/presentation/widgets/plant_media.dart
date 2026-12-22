@@ -13,6 +13,21 @@ bool isMediaUrl(String value) {
   return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
 }
 
+/// Photos Cloudinary : demande une version adaptée au téléphone (800 px de large
+/// maximum, format et qualité automatiques) pour économiser les données mobiles.
+/// Les autres liens sont laissés tels quels.
+String optimizedImageUrl(String url) {
+  const marker = '/image/upload/';
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.host != 'res.cloudinary.com') return url;
+  final index = url.indexOf(marker);
+  if (index < 0) return url;
+  final rest = url.substring(index + marker.length);
+  // Déjà transformée (ex. « w_400,c_fill/… ») : on ne touche pas.
+  if (RegExp(r'^[a-z]{1,3}_[^/]*/').hasMatch(rest)) return url;
+  return '${url.substring(0, index + marker.length)}w_800,c_limit,q_auto,f_auto/$rest';
+}
+
 class PlantGallery extends ConsumerWidget {
   const PlantGallery({super.key, required this.photos});
   final List<PlantPhoto> photos;
@@ -52,30 +67,60 @@ class PlantGallery extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
-            height: 220,
+            height: 262,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: valid.length,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-              itemBuilder: (context, index) => ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                child: Image.network(
-                  valid[index].url,
+              itemBuilder: (context, index) {
+                final photo = valid[index];
+                return SizedBox(
                   width: 280,
-                  fit: BoxFit.cover,
-                  semanticLabel: strings.photoLabel(valid[index].type),
-                  errorBuilder: (_, _, _) => SizedBox(
-                    width: 280,
-                    child: Center(child: Text(strings.photoUnavailable)),
-                  ),
-                  loadingBuilder: (context, child, progress) => progress == null
-                      ? child
-                      : const SizedBox(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        child: Image.network(
+                          optimizedImageUrl(photo.url),
                           width: 280,
-                          child: Center(child: CircularProgressIndicator()),
+                          height: 210,
+                          fit: BoxFit.cover,
+                          semanticLabel: strings.photoLabel(photo.type),
+                          errorBuilder: (_, _, _) => SizedBox(
+                            width: 280,
+                            height: 210,
+                            child: Center(
+                              child: Text(strings.photoUnavailable),
+                            ),
+                          ),
+                          loadingBuilder: (context, child, progress) =>
+                              progress == null
+                              ? child
+                              : const SizedBox(
+                                  width: 280,
+                                  height: 210,
+                                  child: Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                ),
                         ),
-                ),
-              ),
+                      ),
+                      // Crédit exigé par les licences libres (CC BY, CC BY-SA).
+                      if (photo.credit != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          '© ${photo.credit}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         ],

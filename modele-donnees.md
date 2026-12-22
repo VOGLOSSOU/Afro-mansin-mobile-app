@@ -125,7 +125,8 @@ entité séparée, voir PHOTO_PLANTE ci-dessous.*
 | `id_photo` | **PK** |
 | `id_plante` | **FK** |
 | `type` | texte, nullable (`gros_plan`, `feuille`, `partie_utile`, `autre`) |
-| `url` | fichier |
+| `url` | lien HTTPS (fichier hébergé sur Cloudinary depuis l'admin) |
+| `credit` | texte, nullable — auteur, licence et source (obligatoire en pratique pour une photo sous licence libre) |
 
 *Vu dans : le PDF affiche trois emplacements photo nommés (Photo Gros Plan, Photo feuille, Photo
 Partie utile) tandis que l'échantillon Excel a une simple colonne « Images » au pluriel, sans nombre
@@ -423,6 +424,7 @@ erDiagram
         int id_plante FK
         string type
         string url
+        string credit
     }
     METHODE {
         int id_methode PK

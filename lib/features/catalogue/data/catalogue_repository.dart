@@ -131,7 +131,11 @@ Plant _plant(Map<String, dynamic> j) => Plant(
       .toList(),
   photos: _relations(j, 'photos')
       .map(
-        (p) => PlantPhoto(url: _requiredText(p, 'url'), type: _text(p['type'])),
+        (p) => PlantPhoto(
+          url: _requiredText(p, 'url'),
+          type: _text(p['type']),
+          credit: _text(p['credit']),
+        ),
       )
       .toList(),
   recipes: _relations(j, 'indications').map(_recipe).toList(),

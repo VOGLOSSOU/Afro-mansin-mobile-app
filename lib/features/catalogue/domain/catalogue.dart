@@ -26,9 +26,12 @@ class LocalName {
 }
 
 class PlantPhoto {
-  const PlantPhoto({required this.url, this.type});
+  const PlantPhoto({required this.url, this.type, this.credit});
   final String url;
   final String? type;
+
+  /// Auteur, licence et source (obligatoire pour les photos sous licence libre).
+  final String? credit;
 }
 
 class Plant {

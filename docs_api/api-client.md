@@ -189,7 +189,8 @@ Les objets « scalaires » ci-dessous contiennent uniquement les colonnes de l�
 | `id_photo` | nombre entier | non |
 | `id_plante` | nombre entier | non |
 | `type` | chaîne | oui |
-| `url` | chaîne | non |
+| `url` | chaîne (lien HTTPS) | non |
+| `credit` | chaîne (auteur, licence, source ; affiché sous la photo) | oui |
 
 ### Objet `Methode`
 
