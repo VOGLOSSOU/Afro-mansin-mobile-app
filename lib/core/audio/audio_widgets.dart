@@ -5,8 +5,12 @@ import '../../app/theme/app_colors.dart';
 import '../../features/preferences/data/app_preferences.dart';
 import 'audio_guide_service.dart';
 
-/// Lit [text] à l'ouverture de l'écran si l'audio est activé, et coupe la
-/// lecture quand l'écran se ferme.
+/// Lecture automatique d'un écran, si l'audio est activé :
+/// - à l'ouverture, [text] est lu tout de suite (sans attendre le réseau) ;
+/// - [text] vide : l'écran coupe la lecture de l'écran précédent et attend ;
+/// - quand [text] change (données arrivées, ex. narratif d'une plante), le
+///   nouveau texte est lu ;
+/// - à la fermeture, la lecture de cet écran est coupée (pas celle du suivant).
 class ScreenNarration extends ConsumerStatefulWidget {
   const ScreenNarration({
     super.key,
@@ -31,11 +35,37 @@ class _ScreenNarrationState extends ConsumerState<ScreenNarration> {
   void initState() {
     super.initState();
     _audio = ref.read(audioGuideProvider);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !ref.read(audioEnabledProvider)) return;
-      _audio.speakText(widget.text, locale: widget.locale);
-      _generation = _audio.generation;
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _narrate(opening: true));
+  }
+
+  @override
+  void didUpdateWidget(ScreenNarration oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text || oldWidget.locale != widget.locale) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _narrate());
+    }
+  }
+
+  Future<void> _narrate({bool opening = false}) async {
+    if (!mounted) return;
+    // Préférences pas encore chargées (écran ouvert très tôt) : attendre de
+    // connaître le choix « audio activé » plutôt que de rester muet.
+    if (ref.read(appPreferencesProvider).isLoading) {
+      await ref.read(appPreferencesProvider.notifier).ensureLoaded();
+      if (!mounted) return;
+    }
+    if (!ref.read(audioEnabledProvider)) return;
+    final text = widget.text.trim();
+    if (text.isEmpty) {
+      // Nouvel écran sans texte prêt : ne pas laisser parler l'écran d'avant.
+      if (opening) {
+        _audio.stop();
+        _generation = _audio.generation;
+      }
+      return;
+    }
+    _audio.speakText(text, locale: widget.locale);
+    _generation = _audio.generation;
   }
 
   @override

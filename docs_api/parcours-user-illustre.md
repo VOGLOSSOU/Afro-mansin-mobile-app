@@ -48,6 +48,8 @@ flowchart LR
 - **L'administrateur se connecte** (email + mot de passe) et modifie le catalogue. Toute
   modification est visible **immédiatement** dans l'app : il n'y a ni brouillon ni publication.
 - **L'app est en ligne uniquement** (pas de mode hors connexion pour l'instant).
+- **Voix** : la voix du téléphone est préparée pendant le splash, pour que chaque écran parle dès
+  son ouverture ; ouvrir un écran coupe la lecture du précédent.
 - **Langues de l'app** : français, anglais, fɔngbè. **Le contenu des fiches** (descriptions,
   recettes) est saisi en français ; les noms locaux et le narratif fɔngbè sont saisis à part.
 
@@ -157,6 +159,9 @@ Titre de la maladie et pays, puis :
 - **« Méthodes non végétales »** si l'équipe en a saisi (gestes de premiers secours) ;
 - « Contenu à venir » si la maladie n'a encore ni plante ni méthode.
 
+À l'ouverture, si la voix est activée, l'écran lit le nom de la maladie, « À savoir avant tout »
+pour une urgence, puis la liste des plantes proposées.
+
 Appel : `GET /maladies/2` (la maladie avec ses recettes et leurs plantes).
 
 Exemple réel : **Constipation** (Bénin) → 7 plantes proposées : Papayer, Séné africain,
@@ -190,7 +195,8 @@ d'affichage :
 11. **Référence bibliographique**.
 12. **Autres recettes** de cette plante (autres maladies), s'il y en a.
 
-Chaque section de texte a un 🔊 qui la lit en français.
+Chaque section de texte a un 🔊 qui la lit en français. La lecture automatique démarre dès que la
+fiche est chargée, même si le narratif n'est pas encore visible à l'écran.
 
 Appels : `GET /plantes/11` (plante, noms locaux, photos, autres recettes),
 `GET /indications/18` (la recette : préparation, posologie, narratifs),

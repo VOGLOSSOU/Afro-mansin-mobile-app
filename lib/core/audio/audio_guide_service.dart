@@ -16,11 +16,44 @@ abstract class AudioGuideBackend {
   Future<void> dispose();
 }
 
-class PlatformAudioGuideBackend implements AudioGuideBackend {
+/// Backend capable de préparer la voix à l'avance (moteur natif lent à démarrer).
+abstract class AudioWarmUp {
+  Future<void> warmUp(String locale);
+}
+
+class PlatformAudioGuideBackend implements AudioGuideBackend, AudioWarmUp {
   AudioPlayer? _player;
   FlutterTts? _tts;
   Set<String>? _knownAssets;
-  bool _ttsConfigured = false;
+  Future<void>? _ready;
+  String? _locale;
+
+  /// Crée et configure le moteur de synthèse une seule fois. Sur Android, la
+  /// liaison au service de voix prend 1 à 3 s : la faire pendant le splash
+  /// évite ce délai à la première lecture.
+  Future<void> _prepare() => _ready ??= () async {
+    final tts = _tts ??= FlutterTts();
+    await tts.awaitSpeakCompletion(true);
+    await tts.setSpeechRate(0.48);
+  }();
+
+  Future<void> _useLocale(String locale) async {
+    if (_locale == locale) return; // changer de langue a un coût : seulement si besoin
+    await _tts!.setLanguage(locale);
+    _locale = locale;
+  }
+
+  @override
+  Future<void> warmUp(String locale) async {
+    try {
+      await Future.wait([_prepare(), _loadAssets()]);
+      await _useLocale(locale);
+      // Force la liaison effective au moteur de voix du téléphone.
+      await _tts!.isLanguageAvailable(locale);
+    } catch (_) {
+      // Pas de moteur de voix (tests, appareil sans TTS) : rien à préparer.
+    }
+  }
 
   Future<Set<String>> _loadAssets() async {
     if (_knownAssets != null) return _knownAssets!;
@@ -54,13 +87,8 @@ class PlatformAudioGuideBackend implements AudioGuideBackend {
   @override
   Future<void> speakTts(String text, {required String locale}) async {
     try {
-      _tts ??= FlutterTts();
-      if (!_ttsConfigured) {
-        await _tts!.awaitSpeakCompletion(true);
-        await _tts!.setSpeechRate(0.48);
-        _ttsConfigured = true;
-      }
-      await _tts!.setLanguage(locale);
+      await _prepare();
+      await _useLocale(locale);
       await _tts!.speak(text);
     } catch (_) {
       // En tests VM ou si aucun moteur TTS n'est disponible : ignorer proprement.
@@ -145,6 +173,14 @@ class AudioGuideService {
     if (generation != _generation) return false;
     await _backend.speakTts(trimmed, locale: locale);
     return generation == _generation;
+  }
+
+  /// Prépare la voix (moteur, langue, liste des mp3) avant la première lecture.
+  /// Appelé pendant le splash ; sans effet si le backend ne sait pas le faire.
+  Future<void> warmUp(String locale) async {
+    if (_backend case final AudioWarmUp warmable) {
+      await warmable.warmUp(locale);
+    }
   }
 
   /// Numéro de la dernière lecture lancée, pour [stopIfCurrent].

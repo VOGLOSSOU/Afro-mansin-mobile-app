@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/audio/audio_guide_service.dart';
 import '../../../../core/utils/app_info.dart';
 import '../../../preferences/data/app_preferences.dart';
 
@@ -68,9 +70,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Future<void> _start() async {
+    final audio = ref.read(audioGuideProvider);
+    final prefsLoaded = ref.read(appPreferencesProvider.notifier).ensureLoaded();
+    // Les 6 s du splash servent à préparer la voix du téléphone (lente à
+    // démarrer) : la première lecture de l'écran suivant est alors immédiate.
+    unawaited(
+      prefsLoaded.then(
+        (prefs) => audio.warmUp(prefs.language?.ttsLocale ?? 'fr-FR'),
+      ),
+    );
     // Futur emplacement de la vérification de mise à jour forcée (guide §8).
     final results = await Future.wait([
-      ref.read(appPreferencesProvider.notifier).ensureLoaded(),
+      prefsLoaded,
       Future<void>.delayed(SplashScreen.duration),
     ]);
     if (!mounted) return;

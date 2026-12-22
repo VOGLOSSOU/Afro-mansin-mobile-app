@@ -35,11 +35,20 @@ class PlantScreen extends ConsumerWidget {
         ? null
         : ref.watch(recipeProvider(recipeId!));
     final strings = ref.watch(catalogueStringsProvider);
+    final plantValue = ref.watch(provider);
+    final language = ref.watch(currentLanguageProvider);
     return CataloguePage(
       title: strings.plantSheet,
       showDisclaimer: false,
+      // Lu dès l'ouverture, où que soit le narratif dans la page.
+      narration: plantNarration(
+        plant: plantValue.asData?.value,
+        recipe: recipeValue,
+        language: language,
+      ),
+      narrationLocale: catalogueContentLocale,
       child: CatalogueAsync(
-        value: ref.watch(provider),
+        value: plantValue,
         retry: () => ref.invalidate(provider),
         builder: (plant) => RefreshIndicator(
           onRefresh: () async {
@@ -362,14 +371,8 @@ class _Narrative extends ConsumerWidget {
       ),
     );
 
-    // Lecture automatique seulement quand l'interface est en français.
-    if (language != AppLanguage.fr) return box;
-    return ScreenNarration(
-      key: ValueKey('narratif-${recipe.id}'),
-      text: text,
-      locale: catalogueContentLocale,
-      child: box,
-    );
+    // La lecture automatique est faite par la page (plantNarration).
+    return box;
   }
 }
 
@@ -489,4 +492,25 @@ class _OtherRecipes extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Ce que la fiche plante lit à l'ouverture (contenu en français) :
+/// - interface en français : le narratif de la recette, sinon le nom et la description ;
+/// - anglais ou fɔngbè : le nom de la plante (le narratif reste à la demande,
+///   et le fɔngbè ne s'écoute que par enregistrement).
+/// Vide tant que la plante (et la recette attendue) ne sont pas chargées.
+String plantNarration({
+  required Plant? plant,
+  required AsyncValue<Recipe>? recipe,
+  required AppLanguage language,
+}) {
+  if (plant == null) return '';
+  if (recipe != null && recipe.isLoading) return '';
+  final narrative = recipe?.asData?.value;
+  final narrativeFr = narrative != null && narrative.plantId == plant.id
+      ? narrative.narrativeFr
+      : null;
+  if (language != AppLanguage.fr) return plant.name;
+  return narrativeFr ??
+      [plant.name, plant.description].whereType<String>().join('. ');
 }

@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/audio/audio_guide_service.dart';
-import '../../../../core/audio/audio_widgets.dart';
 import '../../../preferences/data/app_preferences.dart';
 import '../../domain/catalogue.dart';
 import '../catalogue_routes.dart';
@@ -105,6 +104,7 @@ class CountryPickerScreen extends ConsumerWidget {
 
     return CataloguePage(
       title: strings.countryScreenTitle,
+      narration: strings.chooseCountryIntro,
       child: CatalogueAsync<List<Country>>(
         value: countries,
         retry: () => ref.read(countriesProvider.notifier).reload(),
@@ -115,39 +115,35 @@ class CountryPickerScreen extends ConsumerWidget {
               ? null
               : plantCountByCountry(recipes.asData!.value);
           final entries = countryEntries(items, counts ?? const {});
-          return ScreenNarration(
-            text: strings.chooseCountryIntro,
-            locale: strings.ttsLocale,
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              children: [
-                CatalogueHeading(
-                  title: strings.chooseCountryHeading,
-                  subtitle: strings.chooseCountryIntro,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                for (final entry in entries)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: _CountryTile(
-                      entry: entry,
-                      selected:
-                          entry.country != null &&
-                          entry.country!.id == selectedId,
-                      available:
-                          entry.country != null &&
-                          (counts == null || entry.plants > 0),
-                      badge: counts == null || entry.country == null
-                          ? null
-                          : strings.plantCount(entry.plants),
-                      comingSoon: strings.countryComingSoon,
-                      onTap: entry.country == null
-                          ? null
-                          : () => pick(entry.country!),
-                    ),
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              CatalogueHeading(
+                title: strings.chooseCountryHeading,
+                subtitle: strings.chooseCountryIntro,
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              for (final entry in entries)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: _CountryTile(
+                    entry: entry,
+                    selected:
+                        entry.country != null &&
+                        entry.country!.id == selectedId,
+                    available:
+                        entry.country != null &&
+                        (counts == null || entry.plants > 0),
+                    badge: counts == null || entry.country == null
+                        ? null
+                        : strings.plantCount(entry.plants),
+                    comingSoon: strings.countryComingSoon,
+                    onTap: entry.country == null
+                        ? null
+                        : () => pick(entry.country!),
                   ),
-              ],
-            ),
+                ),
+            ],
           );
         },
       ),
@@ -234,6 +230,7 @@ class CountryPlantsScreen extends ConsumerWidget {
     final selection = ref.watch(selectedCountryProvider);
     return CataloguePage(
       title: strings.countryPlantsTitle,
+      narration: strings.countryPlantsIntro,
       child: CatalogueAsync<Country?>(
         value: selection,
         retry: () => ref.read(countriesProvider.notifier).reload(),

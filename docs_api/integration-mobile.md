@@ -53,6 +53,24 @@ uniquement » dans le README). `GET /indications` est chargé une fois par sessi
   juste après « Attention » ; lu automatiquement en français si l'audio est activé ; en fɔngbè,
   enregistrement seulement ; en anglais, texte français à la demande.
 
+## Lecture à voix haute (fonctionnement)
+
+- **Préparation pendant le splash** : le moteur de voix du téléphone met 1 à 3 s à démarrer sur
+  Android ; il est créé et réglé dans la langue de l'utilisateur pendant les 6 s du splash
+  (`AudioGuideService.warmUp`). La langue n'est changée que si elle diffère de la précédente.
+- **Lecture déclarée par chaque page** (`CataloguePage.narration`) : la consigne est lue dès
+  l'ouverture, sans attendre le réseau ; ce qui dépend des données (nom et plantes d'une maladie,
+  narratif d'une plante, geste d'une méthode) est lu dès leur arrivée, que le texte soit visible
+  à l'écran ou non.
+- **Une seule voix à la fois** : ouvrir un écran coupe la lecture du précédent ; fermer un écran ne
+  coupe pas celle du suivant.
+- **Textes lus automatiquement** : accueil, listes (Maladies, Plantes du pays, Pays, Recherche),
+  écran maladie (nom, « À savoir avant tout » pour une urgence, plantes proposées), fiche plante
+  (narratif en français, sinon nom et description ; nom seul en anglais et en fɔngbè), méthode
+  (nom et geste), onboarding, micro.
+- Les mp3 enregistrés (`assets/audio/`) restent prioritaires sur la voix du téléphone : ils sont
+  instantanés et de meilleure qualité, et ce sont les seuls possibles en fɔngbè.
+
 ## Photos
 
 - `GET /plantes/:id` → `photos[]` avec `url` (HTTPS) et `credit`. Galerie horizontale, crédit sous

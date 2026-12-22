@@ -25,10 +25,20 @@ class CataloguePage extends StatelessWidget {
     this.showDisclaimer = true,
     this.showSearchBar = true,
     this.actions,
+    this.narration,
+    this.narrationLocale,
   });
   final String title;
   final Widget child;
   final bool showDisclaimer;
+
+  /// Texte lu automatiquement à l'ouverture (si l'audio est activé), sans
+  /// attendre le réseau. Vide : coupe la lecture de l'écran précédent et attend
+  /// (le texte peut arriver avec les données). Null : l'écran gère sa voix.
+  final String? narration;
+
+  /// Langue de la voix ; par défaut celle de l'interface.
+  final String? narrationLocale;
 
   /// Barre de recherche de la maquette en haut de l'écran (masquée sur les
   /// écrans de recherche, qui ont leur propre champ).
@@ -36,7 +46,20 @@ class CataloguePage extends StatelessWidget {
   final List<Widget>? actions;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final page = _scaffold();
+    if (narration == null) return page;
+    return Consumer(
+      builder: (context, ref, _) => ScreenNarration(
+        text: narration!,
+        locale:
+            narrationLocale ?? ref.watch(catalogueStringsProvider).ttsLocale,
+        child: page,
+      ),
+    );
+  }
+
+  Widget _scaffold() => Scaffold(
     appBar: AppBar(
       title: Text(title),
       actions: [...?actions, const HomeButton(), const SpeakerToggleButton()],
@@ -256,53 +279,49 @@ class _CatalogueListState<T> extends ConsumerState<CatalogueList<T>> {
         )
         .toList();
     final strings = ref.watch(catalogueStringsProvider);
-    // La consigne de la liste est lue à l'ouverture (parcours sans lecture).
-    return ScreenNarration(
-      text: widget.subtitle,
-      locale: strings.ttsLocale,
-      child: RefreshIndicator(
-        onRefresh: widget.refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-            CatalogueHeading(title: widget.title, subtitle: widget.subtitle),
-            const SizedBox(height: AppSpacing.xl),
-            TextField(
-              onChanged: (value) => setState(() => _query = value),
-              decoration: InputDecoration(
-                labelText: widget.searchLabel,
-                prefixIcon: const Icon(Icons.search_rounded),
-                filled: true,
-                fillColor: AppColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
+    // La consigne est lue par la page (CataloguePage.narration), dès l'ouverture.
+    return RefreshIndicator(
+      onRefresh: widget.refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        children: [
+          CatalogueHeading(title: widget.title, subtitle: widget.subtitle),
+          const SizedBox(height: AppSpacing.xl),
+          TextField(
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(
+              labelText: widget.searchLabel,
+              prefixIcon: const Icon(Icons.search_rounded),
+              filled: true,
+              fillColor: AppColors.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              strings.resultsCount(items.length),
-              style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            strings.resultsCount(items.length),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (items.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              child: Text(
+                widget.items.isEmpty
+                    ? widget.emptyMessage
+                    : strings.noSearchResults,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            if (items.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                child: Text(
-                  widget.items.isEmpty
-                      ? widget.emptyMessage
-                      : strings.noSearchResults,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ),
-            for (final item in items)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: widget.itemBuilder(item),
-              ),
-          ],
-        ),
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: widget.itemBuilder(item),
+            ),
+        ],
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/audio/audio_widgets.dart';
 import '../../../../core/widgets/medical_disclaimer.dart';
 import '../../domain/catalogue.dart';
 import '../catalogue_routes.dart';
@@ -22,6 +23,7 @@ class CountriesScreen extends ConsumerWidget {
     final strings = ref.watch(catalogueStringsProvider);
     return CataloguePage(
       title: strings.sectionLabel(section),
+      narration: strings.chooseCountrySubtitle,
       child: CatalogueAsync(
         value: ref.watch(countriesProvider),
         retry: () => ref.read(countriesProvider.notifier).reload(),
@@ -56,6 +58,22 @@ class SelectedEntriesScreen extends ConsumerWidget {
     final selection = ref.watch(selectedCountryProvider);
     final strings = ref.watch(catalogueStringsProvider);
     final title = strings.sectionLabel(section);
+    // Une seule lecture, dès l'ouverture : pendant le chargement du pays, en
+    // erreur comme une fois la liste affichée (pas de double lecture).
+    return ScreenNarration(
+      text: sectionNarration(section, strings),
+      locale: strings.ttsLocale,
+      child: _content(context, ref, selection, strings, title),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<Country?> selection,
+    CatalogueStrings strings,
+    String title,
+  ) {
     return selection.when(
       data: (country) => country == null
           ? CataloguePage(
@@ -71,6 +89,7 @@ class SelectedEntriesScreen extends ConsumerWidget {
               countryId: country.id,
               countryName: country.name,
               allowCountryChange: true,
+              narrate: false,
             ),
       loading: () => CataloguePage(
         title: title,
@@ -95,11 +114,15 @@ class EntriesScreen extends ConsumerWidget {
     required this.countryId,
     required this.countryName,
     this.allowCountryChange = false,
+    this.narrate = true,
   });
   final CatalogueSection section;
   final int countryId;
   final String countryName;
   final bool allowCountryChange;
+
+  /// Faux quand la page parente lit déjà la consigne (SelectedEntriesScreen).
+  final bool narrate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -108,6 +131,7 @@ class EntriesScreen extends ConsumerWidget {
       final provider = vitaminsProvider(countryId);
       return CataloguePage(
         title: strings.sectionLabel(section),
+        narration: narrate ? strings.vitaminsSubtitle : null,
         actions: allowCountryChange ? const [CountrySelector()] : null,
         child: CatalogueAsync(
           value: ref.watch(provider),
@@ -135,6 +159,7 @@ class EntriesScreen extends ConsumerWidget {
       final provider = countryConditionsProvider(countryId);
       return CataloguePage(
         title: strings.sectionLabel(section),
+        narration: narrate ? strings.diseasesSubtitle : null,
         actions: allowCountryChange ? const [CountrySelector()] : null,
         child: CatalogueAsync(
           value: ref.watch(provider),
@@ -172,6 +197,7 @@ class EntriesScreen extends ConsumerWidget {
     ));
     return CataloguePage(
       title: strings.sectionLabel(section),
+      narration: narrate ? strings.emergenciesSubtitle : null,
       actions: allowCountryChange ? const [CountrySelector()] : null,
       child: CatalogueAsync(
         value: ref.watch(provider),
@@ -206,11 +232,16 @@ class ConditionScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = conditionProvider(id);
     final strings = ref.watch(catalogueStringsProvider);
+    final value = ref.watch(provider);
     return CataloguePage(
       title: strings.informationTitle,
       showDisclaimer: false,
+      // Lu dès que la maladie est chargée : son nom, l'essentiel, ses plantes.
+      narration: value.asData == null
+          ? ''
+          : conditionNarration(value.asData!.value, strings),
       child: CatalogueAsync(
-        value: ref.watch(provider),
+        value: value,
         retry: () => ref.invalidate(provider),
         builder: (condition) => RefreshIndicator(
           onRefresh: () async {
@@ -303,10 +334,20 @@ class VitaminScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = vitaminProvider(id);
     final strings = ref.watch(catalogueStringsProvider);
+    final value = ref.watch(provider);
+    final vitamin = value.asData?.value;
     return CataloguePage(
       title: strings.plantSourcesTitle,
+      narration: vitamin == null
+          ? ''
+          : joinSpoken([
+              vitamin.name,
+              if (vitamin.plants.isNotEmpty)
+                '${strings.plantSourcesSection} : '
+                    '${vitamin.plants.map((p) => p.name).join(', ')}',
+            ]),
       child: CatalogueAsync(
-        value: ref.watch(provider),
+        value: value,
         retry: () => ref.invalidate(provider),
         builder: (vitamin) => RefreshIndicator(
           onRefresh: () async {
@@ -370,11 +411,20 @@ class MethodScreen extends ConsumerWidget {
       methodId: methodId,
     ));
     final strings = ref.watch(catalogueStringsProvider);
+    final value = ref.watch(provider);
+    final link = value.asData?.value;
     return CataloguePage(
       title: strings.methodTitle,
       showDisclaimer: false,
+      // Premiers secours : le geste est lu dès l'ouverture.
+      narration: link == null
+          ? ''
+          : joinSpoken([
+              link.method?.name ?? strings.nonPlantMethod,
+              link.description ?? link.method?.description,
+            ]),
       child: CatalogueAsync(
-        value: ref.watch(provider),
+        value: value,
         retry: () => ref.invalidate(provider),
         builder: (link) => RefreshIndicator(
           onRefresh: () async {
@@ -442,6 +492,7 @@ class _PlantSearchScreenState extends ConsumerState<PlantSearchScreen> {
     return CataloguePage(
       title: strings.searchTitle,
       showSearchBar: false,
+      narration: strings.searchStart,
       actions: [
         IconButton(
           tooltip: strings.voiceTitle,
@@ -567,3 +618,33 @@ class _PlantSearchScreenState extends ConsumerState<PlantSearchScreen> {
     );
   }
 }
+
+/// Assemble des morceaux de texte à lire, en ignorant les vides.
+String joinSpoken(List<String?> parts) => parts
+    .whereType<String>()
+    .map((p) => p.trim())
+    .where((p) => p.isNotEmpty)
+    .map((p) => p.endsWith('.') ? p : '$p.')
+    .join(' ');
+
+/// Ce que l'écran d'une maladie lit à l'ouverture.
+String conditionNarration(Condition condition, CatalogueStrings strings) {
+  final plants = [
+    for (final r in condition.recipes)
+      if (r.plant != null) r.plant!.name,
+  ];
+  return joinSpoken([
+    condition.name,
+    if (condition.isEmergency && condition.hygiene != null)
+      '${strings.knowFirst} : ${condition.hygiene}',
+    if (plants.isNotEmpty) '${strings.proposedPlants} : ${plants.join(', ')}',
+  ]);
+}
+
+/// Consigne lue à l'ouverture d'une rubrique.
+String sectionNarration(CatalogueSection section, CatalogueStrings strings) =>
+    switch (section) {
+      CatalogueSection.maladies => strings.diseasesSubtitle,
+      CatalogueSection.urgences => strings.emergenciesSubtitle,
+      CatalogueSection.vitamines => strings.vitaminsSubtitle,
+    };
