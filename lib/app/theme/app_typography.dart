@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Typographie de l'app — seul endroit où les polices sont nommées.
+/// Typographie de l'app - seul endroit où les polices sont nommées.
 ///
 /// Règles :
 /// - Fraunces = uniquement titres et noms de plantes en gros. Jamais pour du
@@ -78,7 +78,7 @@ class AppTypography {
     ),
   );
 
-  /// Nom scientifique (ex. *Vernonia amygdalina*) — italique, convention botanique.
+  /// Nom scientifique (ex. *Vernonia amygdalina*) - italique, convention botanique.
   static const TextStyle scientificName = TextStyle(
     fontFamily: titles,
     fontFamilyFallback: _titlesFallback,

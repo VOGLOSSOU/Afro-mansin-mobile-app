@@ -1,4 +1,4 @@
-# Ama — application mobile
+# Ama - application mobile
 
 Application mobile Flutter (Android + iOS) de **plantes médicinales africaines**, pensée pour
 être utilisable sans savoir bien lire. Au premier lancement, l'utilisateur choisit sa langue

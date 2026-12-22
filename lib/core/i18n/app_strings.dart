@@ -182,10 +182,10 @@ class AppStrings {
         'Voulez-vous activer le haut-parleur pour écouter les conseils ?',
     speakerYes: 'Oui, activer l’audio',
     speakerNo: 'Non, lire seulement',
-    speakerOnTooltip: 'Audio activé — appuyer pour couper',
-    speakerOffTooltip: 'Audio coupé — appuyer pour activer',
+    speakerOnTooltip: 'Audio activé - appuyer pour couper',
+    speakerOffTooltip: 'Audio coupé - appuyer pour activer',
     safetyTitle: 'Avant de commencer',
-    safetyShortHint: 'Information santé uniquement — pas une ordonnance.',
+    safetyShortHint: 'Information santé uniquement - pas une ordonnance.',
     safetyPhrase:
         'Les conseils contenus dans cette application ne représentent aucunement '
         'une consultation médicale et ne peuvent pas se substituer à elle.',
@@ -248,10 +248,10 @@ class AppStrings {
     speakerPromptVoice: 'A jló na sè xó lɛ ɖò gbè mɛ à ?',
     speakerYes: 'Ɛɛn, sè xó lɛ',
     speakerNo: 'Eǒ, xà kɛ́ɖɛ́',
-    speakerOnTooltip: 'Gbè-sísè ɖò te — zǐn bo sú',
-    speakerOffTooltip: 'Gbè-sísè sú — zǐn bo hùn',
+    speakerOnTooltip: 'Gbè-sísè ɖò te - zǐn bo sú',
+    speakerOffTooltip: 'Gbè-sísè sú - zǐn bo hùn',
     safetyTitle: 'Cobɔ a na jɛ̀ nukɔn',
-    safetyShortHint: 'Nùkplɔnkplɔn kɛ́ɖɛ́ — é nyí dotoyiyi ǎ.',
+    safetyShortHint: 'Nùkplɔnkplɔn kɛ́ɖɛ́ - é nyí dotoyiyi ǎ.',
     safetyPhrase:
         'Nùɖɔɖò e ɖò wěmɛ elɔ mɛ ɔ nyí dotoyiyi ǎ, '
         'é sixu ɖó dotoyiyi tɛn mɛ ǎ.',
@@ -321,10 +321,10 @@ class AppStrings {
         'Would you like to turn on audio to listen to guidance?',
     speakerYes: 'Yes, turn audio on',
     speakerNo: 'No, read only',
-    speakerOnTooltip: 'Audio on — tap to mute',
-    speakerOffTooltip: 'Audio muted — tap to turn on',
+    speakerOnTooltip: 'Audio on - tap to mute',
+    speakerOffTooltip: 'Audio muted - tap to turn on',
     safetyTitle: 'Before you start',
-    safetyShortHint: 'Health information only — not a prescription.',
+    safetyShortHint: 'Health information only - not a prescription.',
     safetyPhrase:
         'The advice in this app is not a medical consultation '
         'and cannot replace one.',

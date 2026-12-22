@@ -1,4 +1,4 @@
-# Ama — Parcours complets : utilisateur (app mobile) et administrateur (panel)
+# Ama - Parcours complets : utilisateur (app mobile) et administrateur (panel)
 
 Ce document décrit **ce que fait chaque personne, écran par écran**, dans les deux applications
 qui utilisent l'API Afro Mansin :
@@ -24,8 +24,8 @@ Pour voir les diagrammes, ouvrir l'aperçu Markdown d'un éditeur qui gère Merm
 ## Sommaire
 
 1. [Vue d'ensemble](#1-vue-densemble)
-2. [Parcours utilisateur — app mobile](#2-parcours-utilisateur--app-mobile)
-3. [Parcours administrateur — panel](#3-parcours-administrateur--panel)
+2. [Parcours utilisateur - app mobile](#2-parcours-utilisateur---app-mobile)
+3. [Parcours administrateur - panel](#3-parcours-administrateur---panel)
 4. [Le catalogue actuel](#4-le-catalogue-actuel)
 5. [Règles à connaître](#5-règles-à-connaître)
 6. [Hébergement de test](#6-hébergement-de-test)
@@ -51,7 +51,7 @@ flowchart LR
 - **Langues de l'app** : français, anglais, fɔngbè. **Le contenu des fiches** (descriptions,
   recettes) est saisi en français ; les noms locaux et le narratif fɔngbè sont saisis à part.
 
-## 2. Parcours utilisateur — app mobile
+## 2. Parcours utilisateur - app mobile
 
 ### 2.1 Carte du parcours
 
@@ -206,7 +206,7 @@ d'hypertension (prévention, adjuvant)… ».
 Liste alphabétique de **toutes les plantes ayant au moins une recette dans le pays**, avec nom
 scientifique, 🔊, et un filtre par nom. Un appui ouvre la fiche **avec une recette du pays**.
 
-Appel : `GET /indications` (toutes les recettes, avec leur maladie — donc leur pays — et leur
+Appel : `GET /indications` (toutes les recettes, avec leur maladie - donc leur pays - et leur
 plante) ; l'app en déduit les plantes du pays.
 
 Exemple réel : 75 plantes au Bénin, de « Acajou du Sénégal, Cailcédrat » à « Vitex jaune ».
@@ -269,7 +269,7 @@ Les écrans **Vitamines**, **Urgences** et **méthodes** existent encore dans l'
 résultats du micro), mais n'ont plus d'entrée sur l'accueil, conformément à la maquette des
 retours client. Les urgences sont visibles dans la liste Maladie, en rouge.
 
-## 3. Parcours administrateur — panel
+## 3. Parcours administrateur - panel
 
 ### 3.1 Carte du parcours
 

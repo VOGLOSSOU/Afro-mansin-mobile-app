@@ -27,17 +27,17 @@ bonne partie du modèle.
 
 Quatre constats ont guidé les choix de modélisation :
 
-- le contenu d'une recette est spécifique au **couple** maladie + plante — une même plante affiche
-  une recette différente selon le mal traité (bouton « Autres recettes ») — et non à la plante
+- le contenu d'une recette est spécifique au **couple** maladie + plante - une même plante affiche
+  une recette différente selon le mal traité (bouton « Autres recettes ») - et non à la plante
   seule ;
 - une maladie comme « Hémorragie » peut renvoyer soit vers une **Plante**, soit vers une **Méthode**
   non végétale, ce qui justifie deux associations distinctes plutôt qu'une seule polymorphe ;
 - le PDF (*Recette*, *Mode d'emploi*) et l'Excel (*Méthode de préparation*, *Posologie*) nomment
-  différemment les deux mêmes informations — elles ont été fusionnées en `methode_preparation` et
+  différemment les deux mêmes informations - elles ont été fusionnées en `methode_preparation` et
   `posologie` sur l'entité INDICATION ;
 - l'Excel révèle des champs fiche-plante absents de la maquette (répartition géographique, astuces
   de reconnaissance, contre-indications, effets indésirables connus, référence bibliographique) et
-  montre que les photos ne sont pas limitées à trois emplacements fixes — d'où la nouvelle entité
+  montre que les photos ne sont pas limitées à trois emplacements fixes - d'où la nouvelle entité
   **PHOTO_PLANTE**.
 
 ---
@@ -46,7 +46,7 @@ Quatre constats ont guidé les choix de modélisation :
 
 Légende : **PK** = clé primaire, **FK** = clé étrangère.
 
-### CONTREE — référentiel
+### CONTREE - référentiel
 
 | Attribut | Type |
 |---|---|
@@ -55,7 +55,7 @@ Légende : **PK** = clé primaire, **FK** = clé étrangère.
 
 *Vu dans : liste alphabétique de pays africains (Algérie, Bénin, Côte d'Ivoire, Zambie…), premier filtre de tous les parcours.*
 
-### LANGUE — référentiel
+### LANGUE - référentiel
 
 | Attribut | Type |
 |---|---|
@@ -64,10 +64,10 @@ Légende : **PK** = clé primaire, **FK** = clé étrangère.
 
 *Vu dans : Français + langues locales sur la fiche plante, chacune avec un bouton audio. Le PDF
 montre Fon, Adja, Yoruba, Dendi ; l'échantillon Excel montre Français, Anglais, Fon, Yoruba, Goun,
-avec deux colonnes de langue laissées vides dans l'en-tête — signe que la liste est volontairement
+avec deux colonnes de langue laissées vides dans l'en-tête - signe que la liste est volontairement
 extensible. Ensemble harmonisé retenu : Français, Anglais, Fon, Adja, Yoruba, Dendi, Goun.*
 
-### MALADIE — cœur de domaine
+### MALADIE - cœur de domaine
 
 | Attribut | Type |
 |---|---|
@@ -78,10 +78,10 @@ extensible. Ensemble harmonisé retenu : Français, Anglais, Fon, Adja, Yoruba, 
 | `id_contree` | **FK** |
 
 *Vu dans : couvre à la fois le parcours « Maladie » et « Urgences » (libellé « Maladie ou symptômes »
-réutilisé à l'écran). « Règles d'hygiène » apparaît comme item de liste au même niveau que les plantes —
+réutilisé à l'écran). « Règles d'hygiène » apparaît comme item de liste au même niveau que les plantes -
 modélisé ici en attribut plutôt qu'en entité séparée.*
 
-### VITAMINE — cœur de domaine
+### VITAMINE - cœur de domaine
 
 | Attribut | Type |
 |---|---|
@@ -91,7 +91,7 @@ modélisé ici en attribut plutôt qu'en entité séparée.*
 
 *Vu dans : point d'entrée parallèle à Maladie, mène aussi vers une liste de plantes (ex. Baobab, Moringa pour la vitamine A).*
 
-### PLANTE — cœur de domaine
+### PLANTE - cœur de domaine
 
 | Attribut | Type |
 |---|---|
@@ -108,17 +108,17 @@ modélisé ici en attribut plutôt qu'en entité séparée.*
 | `mise_en_garde_speciale` | texte + audio |
 | `reference_bibliographique` | texte |
 
-*Vu dans : fiche détaillée commune aux trois parcours (Maladie, Vitamines, Urgences) — c'est l'écran
+*Vu dans : fiche détaillée commune aux trois parcours (Maladie, Vitamines, Urgences) - c'est l'écran
 terminal de la maquette. Les sept derniers attributs viennent de l'échantillon Excel : `repartition`
 (colonne « Répartition »), `reconnaissance_astuces` (« Reconnaissance (Astuces) »), `partie_utile`
-(texte, pas seulement une photo — « Tige feuillées sans les gousses »), `contre_indications`,
+(texte, pas seulement une photo - « Tige feuillées sans les gousses »), `contre_indications`,
 `effets_indesirables_connus` (distinct du retour terrain de SUIVI_UTILISATION : ici c'est un effet
 documenté, connu à l'avance, pas rapporté par un utilisateur), `mise_en_garde_speciale` (fusion du
 « Attention » du PDF et « Mise en garde spéciale » de l'Excel) et `reference_bibliographique`
 (source citée, ex. « Larousse des plantes médicinales »). Les photos elles-mêmes sont sorties en
 entité séparée, voir PHOTO_PLANTE ci-dessous.*
 
-### PHOTO_PLANTE — galerie d'images d'une plante
+### PHOTO_PLANTE - galerie d'images d'une plante
 
 | Attribut | Type |
 |---|---|
@@ -126,14 +126,14 @@ entité séparée, voir PHOTO_PLANTE ci-dessous.*
 | `id_plante` | **FK** |
 | `type` | texte, nullable (`gros_plan`, `feuille`, `partie_utile`, `autre`) |
 | `url` | lien HTTPS (fichier hébergé sur Cloudinary depuis l'admin) |
-| `credit` | texte, nullable — auteur, licence et source (obligatoire en pratique pour une photo sous licence libre) |
+| `credit` | texte, nullable - auteur, licence et source (obligatoire en pratique pour une photo sous licence libre) |
 
 *Vu dans : le PDF affiche trois emplacements photo nommés (Photo Gros Plan, Photo feuille, Photo
 Partie utile) tandis que l'échantillon Excel a une simple colonne « Images » au pluriel, sans nombre
 fixe. Une entité séparée couvre les deux cas : `type` renseigné pour les trois emplacements connus
 du PDF, `type = autre` (ou nul) pour des photos supplémentaires libres.*
 
-### METHODE — cas particulier urgence
+### METHODE - cas particulier urgence
 
 | Attribut | Type |
 |---|---|
@@ -144,7 +144,7 @@ du PDF, `type = autre` (ou nul) pour des photos supplémentaires libres.*
 
 *Vu dans : alternative non végétale proposée pour une urgence (ex. Hémorragie → Plante *ou* Méthode).*
 
-### NOM_LOCAL — association Plante × Langue
+### NOM_LOCAL - association Plante × Langue
 
 | Attribut | Type |
 |---|---|
@@ -153,9 +153,9 @@ du PDF, `type = autre` (ou nul) pour des photos supplémentaires libres.*
 | `nom_local` | texte |
 | `audio_url` | fichier |
 
-*Vu dans : bloc « Nom » de la fiche plante — un nom + un fichier audio par langue.*
+*Vu dans : bloc « Nom » de la fiche plante - un nom + un fichier audio par langue.*
 
-### INDICATION — association Maladie × Plante
+### INDICATION - association Maladie × Plante
 
 | Attribut | Type |
 |---|---|
@@ -169,14 +169,14 @@ du PDF, `type = autre` (ou nul) pour des photos supplémentaires libres.*
 | `narratif_fon` | texte |
 | `narratif_fon_audio_url` | URL d'enregistrement |
 
-*Vu dans : porte la recette telle qu'affichée sur la fiche plante — spécifique au couple
+*Vu dans : porte la recette telle qu'affichée sur la fiche plante - spécifique au couple
 maladie/plante, d'où « Autres recettes » qui pointe vers d'autres lignes INDICATION de la même
 plante. Noms de champs harmonisés entre les deux sources : `methode_preparation` = « Recette » (PDF)
 = « Méthode de préparation » (Excel, ex. *« Verser un litre d'eau chaude sur 20 grammes de
 feuilles… »*) ; `posologie` = « Mode d'emploi » (PDF) = « Posologie » (Excel, ex. *« Boire un grand
 verre avant de se coucher »*).*
 
-### INDICATION_METHODE — association Maladie(urgence) × Méthode
+### INDICATION_METHODE - association Maladie(urgence) × Méthode
 
 | Attribut | Type |
 |---|---|
@@ -186,16 +186,16 @@ verre avant de se coucher »*).*
 
 *Vu dans : pendant d'INDICATION côté urgence quand la réponse n'est pas une plante.*
 
-### SOURCE_VITAMINE — association Vitamine × Plante
+### SOURCE_VITAMINE - association Vitamine × Plante
 
 | Attribut | Type |
 |---|---|
 | `id_vitamine` | **FK** |
 | `id_plante` | **FK** |
 
-*Vu dans : simple lien — la fiche plante affichée depuis une vitamine est la même fiche PLANTE, sans recette dédiée.*
+*Vu dans : simple lien - la fiche plante affichée depuis une vitamine est la même fiche PLANTE, sans recette dédiée.*
 
-### SUIVI_UTILISATION — pharmacovigilance
+### SUIVI_UTILISATION - pharmacovigilance
 
 | Attribut | Type |
 |---|---|
@@ -215,7 +215,7 @@ verre avant de se coucher »*).*
 | `ulcere` | booléen |
 | `constipation_chr` | booléen |
 
-*Vu dans : écran « Suivi après utilisation » — questionnaire déclenché 48h après consultation d'une
+*Vu dans : écran « Suivi après utilisation » - questionnaire déclenché 48h après consultation d'une
 recette. Voir hypothèse sur l'absence de compte utilisateur, [§6](#6-hypothèses-de-modélisation).*
 
 ---
@@ -223,7 +223,7 @@ recette. Voir hypothèse sur l'absence de compte utilisateur, [§6](#6-hypothès
 ## 3. Diagramme de classes UML
 
 Même périmètre que le catalogue précédent, mais en UML : chaque classe porte ses attributs
-**et** ses méthodes (le comportement attendu, déduit des actions visibles à l'écran — écouter un
+**et** ses méthodes (le comportement attendu, déduit des actions visibles à l'écran - écouter un
 audio, lister d'autres recettes, déclencher le suivi à 48h). Les relations sont explicites :
 composition (losange plein) quand l'objet n'a pas de sens hors de son propriétaire, association
 simple (flèche) sinon, toujours avec sa multiplicité et son verbe.
@@ -354,9 +354,9 @@ classDiagram
 
 | Symbole | Signification | Exemple ici |
 |---|---|---|
-| `*--` (losange plein) | Composition — l'objet fils n'existe pas sans son parent, il disparaît avec lui | `Plante *-- NomLocal` : un nom local n'a aucun sens sans la plante qu'il désigne |
-| `-->` (flèche simple) | Association — les deux objets existent indépendamment, seul le lien peut être supprimé | `Maladie --> Indication` : supprimer une recette ne supprime pas la maladie |
-| `"1"`, `"0..*"` | Multiplicité — combien d'instances de l'autre côté sont possibles | `Contree "1" *-- "0..*" Maladie` : un pays recense 0 à n maladies, chaque maladie appartient à un seul pays |
+| `*--` (losange plein) | Composition - l'objet fils n'existe pas sans son parent, il disparaît avec lui | `Plante *-- NomLocal` : un nom local n'a aucun sens sans la plante qu'il désigne |
+| `-->` (flèche simple) | Association - les deux objets existent indépendamment, seul le lien peut être supprimé | `Maladie --> Indication` : supprimer une recette ne supprime pas la maladie |
+| `"1"`, `"0..*"` | Multiplicité - combien d'instances de l'autre côté sont possibles | `Contree "1" *-- "0..*" Maladie` : un pays recense 0 à n maladies, chaque maladie appartient à un seul pays |
 
 **Pourquoi ces méthodes précisément.** Chaque méthode correspond à une action réellement visible
 sur un écran de la maquette : `jouerAudio()` / `jouerAudioMiseEnGarde()` aux icônes haut-parleur 🔊
@@ -485,15 +485,15 @@ Cardinalités en notation Merise `(min,max)`, lues côté entité indiquée dans
 
 | Association | Entité A | Entité B | Attributs portés | Règle de gestion |
 |---|---|---|---|---|
-| Recense | CONTREE (1,1) | MALADIE (0,n) | — | Une maladie est rattachée à un seul pays ; un pays liste 0 à n maladies. |
-| Propose | CONTREE (1,1) | VITAMINE (0,n) | — | Idem, pour le catalogue de vitamines par pays. |
-| Recense (méthode) | CONTREE (1,1) | METHODE (0,n) | — | Les méthodes d'urgence non végétales sont également scopées par pays. |
+| Recense | CONTREE (1,1) | MALADIE (0,n) | - | Une maladie est rattachée à un seul pays ; un pays liste 0 à n maladies. |
+| Propose | CONTREE (1,1) | VITAMINE (0,n) | - | Idem, pour le catalogue de vitamines par pays. |
+| Recense (méthode) | CONTREE (1,1) | METHODE (0,n) | - | Les méthodes d'urgence non végétales sont également scopées par pays. |
 | Traite (via INDICATION) | MALADIE (0,n) | PLANTE (0,n) | methode_preparation, posologie, regles_hygieno_diet, narratif_francais, narratif_fon, narratif_fon_audio_url | Association N,N portant la recette : une plante traite plusieurs maladies avec des recettes différentes, une maladie est traitée par plusieurs plantes. |
 | Soulage (via INDICATION_METHODE) | MALADIE (0,n) | METHODE (0,n) | description | Réservée aux maladies où `est_urgence = vrai` ; alternative à Traite quand la réponse n'est pas botanique. |
-| Source de (via SOURCE_VITAMINE) | VITAMINE (0,n) | PLANTE (0,n) | — | Pas de recette dédiée : réutilise directement la fiche PLANTE. |
-| Se nomme (via NOM_LOCAL) | PLANTE (1,n) | LANGUE (1,n) | nom_local, audio_url | Chaque plante a un nom (avec audio) dans chacune des langues actives — français inclus. |
-| Illustrée par | PLANTE (1,1) | PHOTO_PLANTE (0,n) | — | Une photo appartient à une seule plante ; une plante peut avoir 0 à n photos, typées ou non. |
-| Génère | INDICATION (1,1) | SUIVI_UTILISATION (0,n) | — | Un suivi répond toujours à une consultation de recette précise ; une même recette peut générer plusieurs suivis. |
+| Source de (via SOURCE_VITAMINE) | VITAMINE (0,n) | PLANTE (0,n) | - | Pas de recette dédiée : réutilise directement la fiche PLANTE. |
+| Se nomme (via NOM_LOCAL) | PLANTE (1,n) | LANGUE (1,n) | nom_local, audio_url | Chaque plante a un nom (avec audio) dans chacune des langues actives - français inclus. |
+| Illustrée par | PLANTE (1,1) | PHOTO_PLANTE (0,n) | - | Une photo appartient à une seule plante ; une plante peut avoir 0 à n photos, typées ou non. |
+| Génère | INDICATION (1,1) | SUIVI_UTILISATION (0,n) | - | Un suivi répond toujours à une consultation de recette précise ; une même recette peut générer plusieurs suivis. |
 
 ---
 
@@ -504,7 +504,7 @@ Points non tranchés par la maquette, à valider avant implémentation.
 - **Pas de compte utilisateur persistant.** Aucun écran de connexion/inscription n'apparaît dans les
   31 pages ; l'âge, le sexe et les antécédents sont donc portés directement par `SUIVI_UTILISATION`
   plutôt que par une entité UTILISATEUR séparée. Si un compte est introduit plus tard, ces quatre
-  champs migrent vers une entité UTILISATEUR reliée à SUIVI_UTILISATION en (1,1)–(0,n).
+  champs migrent vers une entité UTILISATEUR reliée à SUIVI_UTILISATION en (1,1)-(0,n).
 - **« Règles d'hygiène » traité comme attribut, pas comme entité.** Il apparaît comme item de liste
   au même niveau que les noms de plantes (écran Asthme), mais son contenu est un texte générique par
   maladie, sans les champs propres à une plante (nom scientifique, photos…).
@@ -518,7 +518,7 @@ Points non tranchés par la maquette, à valider avant implémentation.
   contient qu'une seule maladie (Constipation) sur ses 3 lignes, donc rien ne prouve empiriquement
   que ces informations varient selon la maladie traitée. Par analogie avec les autres champs
   identitaires de la plante (nom, famille, description) qui se répètent à l'identique dans une
-  feuille à plat, ils ont été rattachés à la plante elle-même — une contre-indication comme
+  feuille à plat, ils ont été rattachés à la plante elle-même - une contre-indication comme
   « grossesse » concerne la plante consommée, pas le mal qu'elle traite. À revalider si un futur
   échantillon montre une même plante avec des contre-indications différentes selon l'indication.
 - **Langues harmonisées entre les deux sources.** Le PDF montre Fon, Adja, Yoruba, Dendi ;

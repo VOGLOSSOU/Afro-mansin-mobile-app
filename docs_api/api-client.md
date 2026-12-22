@@ -7,7 +7,7 @@
 3. [Dictionnaire des objets de sortie](#dictionnaire-des-objets-de-sortie)
 4. [Référence des endpoints publics de consultation](#référence-des-endpoints-publics-de-consultation)
 5. [Exemple d’intégration JavaScript](#exemple-dintégration-javascript)
-6. [Annexe technique — suivi reporté](#annexe-technique--suivi-reporté)
+6. [Annexe technique - suivi reporté](#annexe-technique---suivi-reporté)
 
 Ce document permet de construire le site ou l’application grand public. Toutes les routes du parcours courant sont des GET publics, sans compte, cookie ni JWT. Pour les écritures du catalogue, voir [le guide admin](api-admin.md).
 
@@ -70,7 +70,7 @@ Avant cette correction, le DTO utilisait `@Type(() => Boolean)` et `"false"` ét
 
 ## Disponibilité
 
-`GET /health` — public, sans entrée ni corps. Réponse **200** :
+`GET /health` - public, sans entrée ni corps. Réponse **200** :
 
 ```json
 {"status":"ok","service":"afro-mansin-api"}
@@ -273,14 +273,14 @@ Les trois champs `narratif_*` (ajoutés le 10 décembre 2026) portent le texte c
 
 ## Référence des endpoints publics de consultation
 
-### `contrees` — Contree
+### `contrees` - Contree
 
 Nom unique. Trier les listes par nom est fait côté serveur.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /contrees` | public | Aucun filtre | 200 — tableau de `Contree` avec relations de liste ci-dessous |
-| `GET /contrees/:id` | public | Chemin : `id` | 200 — un `Contree` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /contrees` | public | Aucun filtre | 200 - tableau de `Contree` avec relations de liste ci-dessous |
+| `GET /contrees/:id` | public | Chemin : `id` | 200 - un `Contree` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers.
 
@@ -299,14 +299,14 @@ Relations ajoutées au détail : aucune.
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `langues` — Langue
+### `langues` - Langue
 
 Nom unique. Liste triée par nom.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /langues` | public | Aucun filtre | 200 — tableau de `Langue` avec relations de liste ci-dessous |
-| `GET /langues/:id` | public | Chemin : `id` | 200 — un `Langue` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /langues` | public | Aucun filtre | 200 - tableau de `Langue` avec relations de liste ci-dessous |
+| `GET /langues/:id` | public | Chemin : `id` | 200 - un `Langue` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers.
 
@@ -325,14 +325,14 @@ Relations ajoutées au détail : aucune.
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `plantes` — Plante
+### `plantes` - Plante
 
 Nom scientifique unique. Pas de rattachement direct à un pays : passer par maladies/indications ou vitamines/sources. Liste triée par nom_francais.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /plantes` | public | Aucun filtre | 200 — tableau de `Plante` avec relations de liste ci-dessous |
-| `GET /plantes/:id` | public | Chemin : `id` | 200 — un `Plante` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /plantes` | public | Aucun filtre | 200 - tableau de `Plante` avec relations de liste ci-dessous |
+| `GET /plantes/:id` | public | Chemin : `id` | 200 - un `Plante` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers.
 
@@ -398,14 +398,14 @@ Relations ajoutées au détail : mêmes relations, plus indications: (Indication
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `maladies` — Maladie
+### `maladies` - Maladie
 
 est_urgence vaut false si omis à la création. Nom non unique. Liste triée par nom.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /maladies` | public | Query : `id_contree`, `est_urgence` | 200 — tableau de `Maladie` avec relations de liste ci-dessous |
-| `GET /maladies/:id` | public | Chemin : `id` | 200 — un `Maladie` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /maladies` | public | Query : `id_contree`, `est_urgence` | 200 - tableau de `Maladie` avec relations de liste ci-dessous |
+| `GET /maladies/:id` | public | Chemin : `id` | 200 - un `Maladie` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers. Filtres : `id_contree` (entier), `est_urgence` (`true` ou `false`, voir particularité ci-dessus).
 
@@ -468,14 +468,14 @@ Relations ajoutées au détail : contree: Contree ; indications: (Indication + p
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `vitamines` — Vitamine
+### `vitamines` - Vitamine
 
 Nom non unique ; aucune restriction serveur à A/B/C/D. Liste triée par nom.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /vitamines` | public | Query : `id_contree` | 200 — tableau de `Vitamine` avec relations de liste ci-dessous |
-| `GET /vitamines/:id` | public | Chemin : `id` | 200 — un `Vitamine` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /vitamines` | public | Query : `id_contree` | 200 - tableau de `Vitamine` avec relations de liste ci-dessous |
+| `GET /vitamines/:id` | public | Chemin : `id` | 200 - un `Vitamine` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers. Filtres : `id_contree` (entier).
 
@@ -519,14 +519,14 @@ Relations ajoutées au détail : contree: Contree ; sources: (SourceVitamine + p
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `methodes` — Methode
+### `methodes` - Methode
 
 Liste triée par nom. Le rattachement à une urgence se fait via indications-methode.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /methodes` | public | Query : `id_contree` | 200 — tableau de `Methode` avec relations de liste ci-dessous |
-| `GET /methodes/:id` | public | Chemin : `id` | 200 — un `Methode` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /methodes` | public | Query : `id_contree` | 200 - tableau de `Methode` avec relations de liste ci-dessous |
+| `GET /methodes/:id` | public | Chemin : `id` | 200 - un `Methode` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers. Filtres : `id_contree` (entier).
 
@@ -565,14 +565,14 @@ Relations ajoutées au détail : contree: Contree ; indications_methode: (Indica
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `indications` — Indication
+### `indications` - Indication
 
 Couple (id_maladie, id_plante) unique. La recette appartient à cette association. Pas de tri explicite sur la liste.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /indications` | public | Query : `id_maladie`, `id_plante` | 200 — tableau de `Indication` avec relations de liste ci-dessous |
-| `GET /indications/:id` | public | Chemin : `id` | 200 — un `Indication` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /indications` | public | Query : `id_maladie`, `id_plante` | 200 - tableau de `Indication` avec relations de liste ci-dessous |
+| `GET /indications/:id` | public | Chemin : `id` | 200 - un `Indication` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers. Filtres : `id_maladie` (entier), `id_plante` (entier).
 
@@ -616,14 +616,14 @@ Relations ajoutées au détail : maladie: Maladie ; plante: Plante.
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `indications-methode` — IndicationMethode
+### `indications-methode` - IndicationMethode
 
 Clé composite (id_maladie, id_methode). Le serveur vérifie l’existence des deux références, mais ne vérifie ni est_urgence=true ni l’égalité de leurs pays. Pas de tri explicite.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /indications-methode` | public | Query : `id_maladie`, `id_methode` | 200 — tableau de `IndicationMethode` avec relations de liste ci-dessous |
-| `GET /indications-methode/:id_maladie/:id_methode` | public | Chemin : `id_maladie/id_methode` | 200 — un `IndicationMethode` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /indications-methode` | public | Query : `id_maladie`, `id_methode` | 200 - tableau de `IndicationMethode` avec relations de liste ci-dessous |
+| `GET /indications-methode/:id_maladie/:id_methode` | public | Chemin : `id_maladie/id_methode` | 200 - un `IndicationMethode` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers. Filtres : `id_maladie` (entier), `id_methode` (entier).
 
@@ -656,14 +656,14 @@ Relations ajoutées au détail : maladie: Maladie ; methode: Methode.
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `sources-vitamine` — SourceVitamine
+### `sources-vitamine` - SourceVitamine
 
 Clé composite (id_vitamine, id_plante). Aucun PATCH : supprimer puis recréer pour changer le lien. Aucune préparation/posologie propre à la vitamine. Pas de tri explicite.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /sources-vitamine` | public | Query : `id_vitamine`, `id_plante` | 200 — tableau de `SourceVitamine` avec relations de liste ci-dessous |
-| `GET /sources-vitamine/:id_vitamine/:id_plante` | public | Chemin : `id_vitamine/id_plante` | 200 — un `SourceVitamine` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /sources-vitamine` | public | Query : `id_vitamine`, `id_plante` | 200 - tableau de `SourceVitamine` avec relations de liste ci-dessous |
+| `GET /sources-vitamine/:id_vitamine/:id_plante` | public | Chemin : `id_vitamine/id_plante` | 200 - un `SourceVitamine` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers. Filtres : `id_vitamine` (entier), `id_plante` (entier).
 
@@ -701,14 +701,14 @@ Relations ajoutées au détail : plante: Plante ; vitamine: Vitamine.
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `noms-locaux` — NomLocal
+### `noms-locaux` - NomLocal
 
 Un seul enregistrement par couple plante/langue. audio_url est une chaîne facultative, sans validation URL ni upload. Pas de tri explicite.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /noms-locaux` | public | Query : `id_plante`, `id_langue` | 200 — tableau de `NomLocal` avec relations de liste ci-dessous |
-| `GET /noms-locaux/:id_plante/:id_langue` | public | Chemin : `id_plante/id_langue` | 200 — un `NomLocal` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /noms-locaux` | public | Query : `id_plante`, `id_langue` | 200 - tableau de `NomLocal` avec relations de liste ci-dessous |
+| `GET /noms-locaux/:id_plante/:id_langue` | public | Chemin : `id_plante/id_langue` | 200 - un `NomLocal` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers. Filtres : `id_plante` (entier), `id_langue` (entier).
 
@@ -733,14 +733,14 @@ Relations ajoutées au détail : langue: Langue.
 
 La liste renvoie un tableau de ces objets avec uniquement les relations de liste indiquées ci-dessus.
 
-### `photos-plante` — PhotoPlante
+### `photos-plante` - PhotoPlante
 
 url est une chaîne non vide, sans validation de format URL ni upload. Aucune déduplication ni notion d’ordre de galerie. Pas de tri explicite.
 
 | Méthode et endpoint | Accès | Entrée | Succès et sortie |
 |---|---|---|---|
-| `GET /photos-plante` | public | Query : `id_plante` | 200 — tableau de `PhotoPlante` avec relations de liste ci-dessous |
-| `GET /photos-plante/:id` | public | Chemin : `id` | 200 — un `PhotoPlante` avec relations de détail ci-dessous ; 404 si absent |
+| `GET /photos-plante` | public | Query : `id_plante` | 200 - tableau de `PhotoPlante` avec relations de liste ci-dessous |
+| `GET /photos-plante/:id` | public | Chemin : `id` | 200 - un `PhotoPlante` avec relations de détail ci-dessous ; 404 si absent |
 
 Tous les paramètres de chemin sont des entiers. Filtres : `id_plante` (entier).
 
@@ -792,7 +792,7 @@ async function chargerRecette(idIndication) {
 
 Pour une réponse 404, afficher une ressource indisponible et permettre le retour à la liste. Pour `[]`, afficher un état vide. Prévoir aussi les erreurs réseau et les erreurs 5xx. Ne pas appeler `response.json()` après un DELETE 204 (les DELETE appartiennent à l’administration).
 
-## Annexe technique — suivi reporté
+## Annexe technique - suivi reporté
 
 Ces routes existent dans le code mais ne font pas partie des parcours à livrer maintenant. Aucun appel à ces endpoints n’est requis pour consulter une recette. Cette annexe recense leur contrat actuel, sans annoncer de rappel automatique.
 

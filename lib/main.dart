@@ -6,7 +6,7 @@ import 'app/theme/app_theme.dart';
 import 'core/utils/app_info.dart';
 
 void main() {
-  // runApp immédiat — aucun await avant le premier rendu (guide §7b).
+  // runApp immédiat - aucun await avant le premier rendu (guide §7b).
   // Les chargements se font dans le SplashScreen.
   runApp(const ProviderScope(child: AmaApp()));
 }

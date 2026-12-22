@@ -1,4 +1,4 @@
-# Ama — Intégration du catalogue public dans l'app mobile
+# Ama - Intégration du catalogue public dans l'app mobile
 
 Mise à jour : 22 décembre 2026 (parcours de la maquette « retours client », démarrage refait,
 photos avec crédit). Le parcours écran par écran est décrit dans
