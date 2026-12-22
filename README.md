@@ -271,8 +271,8 @@ publication sur les stores ; après, l'identifiant du package devient définitif
 | Élément | Valeur actuelle | Où le changer |
 |---|---|---|
 | Nom affiché dans l'app | `Ama` | `AppInfo.name` dans [lib/core/utils/app_info.dart](lib/core/utils/app_info.dart) |
-| Nom sous l'icône Android | `afro_mansin` | `android:label` dans `android/app/src/main/AndroidManifest.xml` |
-| Nom sous l'icône iOS | `Afro Mansin` | `CFBundleDisplayName` dans `ios/Runner/Info.plist` |
+| Nom sous l'icône Android | `Ama` | `android:label` dans `android/app/src/main/AndroidManifest.xml` |
+| Nom sous l'icône iOS | `Ama` (aussi `CFBundleName`) | `CFBundleDisplayName` dans `ios/Runner/Info.plist` |
 | Package Android | `com.afromansin.afro_mansin` | `namespace` + `applicationId` dans `android/app/build.gradle.kts`, et déplacer le dossier Kotlin de `MainActivity` |
 | Bundle ID iOS | `com.afromansin.afroMansin` | `PRODUCT_BUNDLE_IDENTIFIER` dans `ios/Runner.xcodeproj/project.pbxproj` |
 | Nom du package Dart | `afro_mansin` | `name` dans `pubspec.yaml` + imports `package:afro_mansin/` des tests |
@@ -303,6 +303,9 @@ Cible envisagée : `com.<domaine-du-client>.app`, à caler sur le nom de domaine
 - **Accueil** : aligné sur la maquette (« Maladie / Plantes / Pays ») le 22/12/2026. Les urgences
   sont dans la liste Maladie ; la rubrique Vitamines n'a plus d'entrée sur l'accueil (lien et
   recherche vocale seulement).
-- **Logo haute résolution** : pour l'icône de l'app et le splash natif.
+- **Logo haute résolution** : l'icône actuelle (22/12/2026) est générée depuis
+  `design/logo/1-icone-app.png` (feuille ≈ 360 px, agrandie). Une version vectorielle (SVG) du
+  symbole donnera une icône parfaitement nette : la déposer dans `assets/launcher/icon.png`
+  (1024 × 1024) puis lancer `dart run flutter_launcher_icons`.
 - **Nom définitif et identifiants** : à valider par le client avant publication (disponibilité
   stores, domaine, marque OAPI).

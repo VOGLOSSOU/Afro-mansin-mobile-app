@@ -53,6 +53,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_native_splash: ^2.4.7
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -100,3 +101,15 @@ flutter_native_splash:
   color: "#2E6B3F"
   android_12:
     color: "#2E6B3F"
+
+# Icône de l'app (feuille Ama sur fond crème, depuis design/logo/1-icone-app.png).
+# Régénérer après modification : dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/launcher/icon.png"
+  android: "ic_launcher"
+  # Android 8+ : icône adaptative (fond crème ; l'outil réduit la feuille de 16 % par côté).
+  adaptive_icon_background: "#F8F3E8"
+  adaptive_icon_foreground: "assets/launcher/icon_foreground.png"
+  min_sdk_android: 21
+  ios: true
+  remove_alpha_ios: true
