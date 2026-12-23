@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -339,7 +340,7 @@ class CatalogueHeading extends StatelessWidget {
   final String title, subtitle;
   final bool emergency;
 
-  /// Drapeau du pays en fond du bandeau (assombri pour la lisibilité).
+  /// Drapeau du pays en fond du bandeau, en transparence.
   final String? flagAsset;
 
   @override
@@ -348,42 +349,22 @@ class CatalogueHeading extends StatelessWidget {
 
   Widget _withFlag(BuildContext context, String asset) {
     final textTheme = Theme.of(context).textTheme;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shade.withValues(alpha: 0.22),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+    // Drapeau en transparence sur le fond clair du bandeau : ni ombre ni
+    // assombrissement, le texte garde ses couleurs habituelles.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: ColoredBox(
+        color: AppColors.primarySurface,
         child: Stack(
           children: [
             Positioned.fill(
-              child: Image.asset(
-                asset,
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-                errorBuilder: (_, _, _) =>
-                    const ColoredBox(color: AppColors.primaryDark),
-              ),
-            ),
-            // Dégradé sombre : le texte reste lisible sur toutes les couleurs.
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.shade.withValues(alpha: 0.72),
-                      AppColors.shade.withValues(alpha: 0.38),
-                    ],
-                  ),
+              child: Opacity(
+                opacity: 0.3,
+                child: Image.asset(
+                  asset,
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
             ),
@@ -395,22 +376,11 @@ class CatalogueHeading extends StatelessWidget {
                   Text(
                     title,
                     style: textTheme.headlineLarge?.copyWith(
-                      color: AppColors.textOnPrimary,
-                      shadows: [
-                        Shadow(
-                          color: AppColors.shade.withValues(alpha: 0.5),
-                          blurRadius: 8,
-                        ),
-                      ],
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    subtitle,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: AppColors.textOnPrimary.withValues(alpha: 0.92),
-                    ),
-                  ),
+                  Text(subtitle, style: textTheme.bodyLarge),
                 ],
               ),
             ),
@@ -589,6 +559,12 @@ class CatalogueTextSection extends ConsumerWidget {
                     tooltip: '${strings.listen} : $title',
                     color: warning ? AppColors.danger : AppColors.accent,
                   ),
+                if (text != null)
+                  CopyButton(
+                    title: title,
+                    text: text!,
+                    color: warning ? AppColors.danger : AppColors.textSecondary,
+                  ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -599,6 +575,43 @@ class CatalogueTextSection extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Copie le titre et le texte d'une section dans le presse-papiers (pour les
+/// coller dans un message), et confirme par un petit message.
+class CopyButton extends ConsumerWidget {
+  const CopyButton({
+    super.key,
+    required this.title,
+    required this.text,
+    this.color = AppColors.textSecondary,
+  });
+  final String title, text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(catalogueStringsProvider);
+    return IconButton(
+      tooltip: strings.copySection(title),
+      color: color,
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      icon: const Icon(Icons.copy_rounded, size: 20),
+      onPressed: () async {
+        await Clipboard.setData(ClipboardData(text: '$title\n$text'));
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(strings.copied),
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      },
     );
   }
 }

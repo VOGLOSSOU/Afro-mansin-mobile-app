@@ -353,6 +353,8 @@ class _Narrative extends ConsumerWidget {
                 ),
               ),
               ?listenButton,
+              // Copie le texte entier, même replié.
+              CopyButton(title: strings.narrativeTitle, text: text),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),

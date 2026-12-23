@@ -138,6 +138,8 @@ abstract class CatalogueStrings {
   String get photoUnavailable;
   String get enlargePhoto;
   String get readMore;
+  String copySection(String title);
+  String get copied;
   String get readLess;
   String get closePhoto;
   String photoPosition(int index, int total);
@@ -429,6 +431,10 @@ class _CatalogueStringsFr extends CatalogueStrings {
   String get enlargePhoto => 'Agrandir la photo';
   @override
   String get readMore => 'Lire la suite';
+  @override
+  String copySection(String title) => 'Copier : $title';
+  @override
+  String get copied => 'Copié dans le presse-papiers';
   @override
   String get readLess => 'Réduire';
   @override
@@ -753,6 +759,10 @@ class _CatalogueStringsEn extends CatalogueStrings {
   String get enlargePhoto => 'Enlarge photo';
   @override
   String get readMore => 'Read more';
+  @override
+  String copySection(String title) => 'Copy: $title';
+  @override
+  String get copied => 'Copied to clipboard';
   @override
   String get readLess => 'Show less';
   @override
