@@ -108,8 +108,6 @@ void main() {
       await tester.tap(find.text(AppStrings.fr.nextAction));
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.fr.onboardJourneyTitle), findsOneWidget);
-      expect(find.text(AppStrings.fr.plantsTitle), findsOneWidget);
-      expect(find.text(AppStrings.fr.countryTitle), findsOneWidget);
       await tester.tap(find.text(AppStrings.fr.nextAction));
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.fr.onboardListenTitle), findsOneWidget);

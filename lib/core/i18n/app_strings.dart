@@ -75,9 +75,6 @@ class AppStrings {
     required this.onboardJourneyBody,
     required this.onboardListenTitle,
     required this.onboardListenBody,
-    required this.listenLabel,
-    required this.searchLabel,
-    required this.speakLabel,
     required this.fonDraftNotice,
     required this.homeHeading,
     required this.homeIntroVoice,
@@ -133,9 +130,6 @@ class AppStrings {
   final String onboardJourneyBody;
   final String onboardListenTitle;
   final String onboardListenBody;
-  final String listenLabel;
-  final String searchLabel;
-  final String speakLabel;
   final String fonDraftNotice;
   final String homeHeading;
   final String homeIntroVoice;
@@ -206,9 +200,6 @@ class AppStrings {
     onboardListenTitle: 'Écoutez, cherchez, parlez',
     onboardListenBody:
         'Chaque fiche se lit à voix haute. Cherchez une plante par son nom local, ou dites simplement votre problème au micro.',
-    listenLabel: 'Écouter',
-    searchLabel: 'Chercher',
-    speakLabel: 'Parler',
     fonDraftNotice:
         'Fongbè : textes provisoires en attente de validation par un locuteur natif.',
     homeHeading: 'Que recherchez-vous ?',
@@ -274,9 +265,6 @@ class AppStrings {
     onboardListenTitle: 'Écoutez, cherchez, parlez',
     onboardListenBody:
         'Chaque fiche se lit à voix haute. Cherchez une plante par son nom local, ou dites simplement votre problème au micro.',
-    listenLabel: 'Écouter',
-    searchLabel: 'Chercher',
-    speakLabel: 'Parler',
     fonDraftNotice:
         'Fɔngbè : brouillon e è ɖó na kpɔ́n xá mɛ e nɔ ɖɔ fɔngbè ganji é.',
     homeHeading: 'Etɛ a jló na dín ?',
@@ -345,9 +333,6 @@ class AppStrings {
     onboardListenTitle: 'Listen, search, speak',
     onboardListenBody:
         'Every sheet can be read aloud. Search a plant by its local name, or simply say your concern into the microphone.',
-    listenLabel: 'Listen',
-    searchLabel: 'Search',
-    speakLabel: 'Speak',
     fonDraftNotice: 'Fon: draft wording pending review by a native speaker.',
     homeHeading: 'What are you looking for?',
     homeIntroVoice:

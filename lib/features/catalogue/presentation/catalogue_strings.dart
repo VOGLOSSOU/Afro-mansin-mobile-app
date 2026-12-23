@@ -136,6 +136,9 @@ abstract class CatalogueStrings {
   String get photos;
   String photoLabel(String? type);
   String get photoUnavailable;
+  String get enlargePhoto;
+  String get closePhoto;
+  String photoPosition(int index, int total);
   String get audioUnavailable;
   String playName(String language);
   String pauseName(String language);
@@ -420,6 +423,12 @@ class _CatalogueStringsFr extends CatalogueStrings {
   };
   @override
   String get photoUnavailable => 'Photo indisponible';
+  @override
+  String get enlargePhoto => 'Agrandir la photo';
+  @override
+  String get closePhoto => 'Fermer';
+  @override
+  String photoPosition(int index, int total) => 'Photo $index sur $total';
   @override
   String get audioUnavailable =>
       'Lecture audio indisponible. Vérifiez votre connexion et réessayez.';
@@ -734,6 +743,12 @@ class _CatalogueStringsEn extends CatalogueStrings {
   };
   @override
   String get photoUnavailable => 'Photo unavailable';
+  @override
+  String get enlargePhoto => 'Enlarge photo';
+  @override
+  String get closePhoto => 'Close';
+  @override
+  String photoPosition(int index, int total) => 'Photo $index of $total';
   @override
   String get audioUnavailable =>
       'Audio unavailable. Check your connection and try again.';

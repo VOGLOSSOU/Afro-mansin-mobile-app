@@ -71,7 +71,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   Future<void> _start() async {
     final audio = ref.read(audioGuideProvider);
-    final prefsLoaded = ref.read(appPreferencesProvider.notifier).ensureLoaded();
+    final prefsLoaded = ref
+        .read(appPreferencesProvider.notifier)
+        .ensureLoaded();
     // Les 6 s du splash servent à préparer la voix du téléphone (lente à
     // démarrer) : la première lecture de l'écran suivant est alors immédiate.
     unawaited(
@@ -169,34 +171,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.xl,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 18,
-                                height: 1.5,
-                                color: AppColors.accent,
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              // NotoSans : le « ɔ » de Fɔngbè s'affiche bien.
-                              // Flexible : pas de débordement avec un texte agrandi.
-                              Flexible(
-                                child: Text(
-                                  'Français · Fɔngbè · English',
-                                  textAlign: TextAlign.center,
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.accent,
-                                    letterSpacing: 0.4,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Container(
-                                width: 18,
-                                height: 1.5,
-                                color: AppColors.accent,
-                              ),
-                            ],
+                          // NotoSans : le « ɔ » de Fɔngbè s'affiche bien.
+                          child: Text(
+                            'Français · Fɔngbè · English',
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: AppColors.accent,
+                              letterSpacing: 0.4,
+                            ),
                           ),
                         ),
                       ),

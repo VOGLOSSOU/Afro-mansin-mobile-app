@@ -123,21 +123,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         image: _images[1],
         title: strings.onboardJourneyTitle,
         body: strings.onboardJourneyBody,
-        features: [
-          (Icons.medical_services_outlined, strings.diseaseTitle),
-          (Icons.eco_outlined, strings.plantsTitle),
-          (Icons.place_outlined, strings.countryTitle),
-        ],
       ),
       _OnboardingPage(
         image: _images[2],
         title: strings.onboardListenTitle,
         body: strings.onboardListenBody,
-        features: [
-          (Icons.volume_up_rounded, strings.listenLabel),
-          (Icons.search_rounded, strings.searchLabel),
-          (Icons.mic_rounded, strings.speakLabel),
-        ],
       ),
       _SafetyPage(
         strings: strings,
@@ -261,11 +251,9 @@ class _OnboardingPage extends StatelessWidget {
     required this.image,
     required this.title,
     required this.body,
-    this.features = const [],
   });
 
   final String image, title, body;
-  final List<(IconData, String)> features;
 
   @override
   Widget build(BuildContext context) {
@@ -321,15 +309,6 @@ class _OnboardingPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 36,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: AppColors.accent,
-                          borderRadius: BorderRadius.circular(AppRadius.full),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
                       Text(
                         title,
                         style: textTheme.headlineLarge?.copyWith(
@@ -345,20 +324,6 @@ class _OnboardingPage extends StatelessWidget {
                           height: 1.5,
                         ),
                       ),
-                      if (features.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.xl),
-                        Row(
-                          children: [
-                            for (final (icon, label) in features) ...[
-                              Expanded(
-                                child: _FeatureTile(icon: icon, label: label),
-                              ),
-                              if (label != features.last.$2)
-                                const SizedBox(width: AppSpacing.sm),
-                            ],
-                          ],
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -369,49 +334,6 @@ class _OnboardingPage extends StatelessWidget {
       },
     );
   }
-}
-
-/// Rappel visuel d'une entrée réelle de l'app (mêmes icônes que l'accueil).
-class _FeatureTile extends StatelessWidget {
-  const _FeatureTile({required this.icon, required this.label});
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      vertical: AppSpacing.md,
-      horizontal: AppSpacing.sm,
-    ),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      border: Border.all(color: AppColors.border),
-    ),
-    child: Column(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: const BoxDecoration(
-            color: AppColors.primarySurface,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: AppColors.primary, size: 22),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(color: AppColors.textPrimary),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Dernière page : la phrase de sécurité, lue à voix haute.
