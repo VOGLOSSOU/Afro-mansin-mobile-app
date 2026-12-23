@@ -438,7 +438,7 @@ class _SafetyPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                height: constraints.maxHeight * 0.42,
+                height: constraints.maxHeight * 0.34,
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -495,11 +495,29 @@ class _SafetyPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      strings.safetyTitle,
-                      style: textTheme.headlineLarge?.copyWith(
-                        color: AppColors.primaryDark,
-                      ),
+                    // Titre avec « Réécouter » à côté : rien ne passe sous la
+                    // barre du bas, même sur un petit écran.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            strings.safetyTitle,
+                            style: textTheme.headlineLarge?.copyWith(
+                              color: AppColors.primaryDark,
+                            ),
+                          ),
+                        ),
+                        IconButton.filledTonal(
+                          tooltip: strings.listenAgain,
+                          onPressed: onListen,
+                          style: IconButton.styleFrom(
+                            backgroundColor: AppColors.primarySurface,
+                            foregroundColor: AppColors.primaryDark,
+                          ),
+                          icon: const Icon(Icons.volume_up_rounded),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
@@ -510,33 +528,20 @@ class _SafetyPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    // Encadré de la phrase de sécurité, liseré ocre à gauche.
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const ColoredBox(
-                              color: AppColors.accent,
-                              child: SizedBox(width: 5),
-                            ),
-                            Expanded(
-                              child: ColoredBox(
-                                color: AppColors.surface,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(AppSpacing.lg),
-                                  child: Text(
-                                    strings.safetyPhrase,
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      color: AppColors.textPrimary,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                    // Encadré de la phrase de sécurité : carte entière, sans liseré.
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Text(
+                        strings.safetyPhrase,
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: AppColors.textPrimary,
+                          height: 1.5,
                         ),
                       ),
                     ),
@@ -549,12 +554,6 @@ class _SafetyPage extends StatelessWidget {
                         ),
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.md),
-                    TextButton.icon(
-                      onPressed: onListen,
-                      icon: const Icon(Icons.volume_up_rounded),
-                      label: Text(strings.listenAgain),
-                    ),
                   ],
                 ),
               ),
