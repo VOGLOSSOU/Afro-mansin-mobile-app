@@ -15,6 +15,7 @@ import '../../../preferences/presentation/widgets/header_controls.dart';
 import '../../domain/catalogue.dart';
 import '../catalogue_routes.dart';
 import '../catalogue_strings.dart';
+import 'country_flags.dart';
 import 'search_shortcut_bar.dart';
 
 class CataloguePage extends StatelessWidget {
@@ -256,9 +257,13 @@ class CatalogueList<T> extends ConsumerStatefulWidget {
     required this.itemBuilder,
     required this.emptyMessage,
     required this.refresh,
+    this.country,
   });
   final List<T> items;
   final String title, subtitle, searchLabel, emptyMessage;
+
+  /// Pays affiché dans le bandeau : son drapeau sert de fond.
+  final String? country;
   final String Function(T) searchText;
   final Widget Function(T) itemBuilder;
   final Future<void> Function() refresh;
@@ -268,17 +273,11 @@ class CatalogueList<T> extends ConsumerStatefulWidget {
 }
 
 class _CatalogueListState<T> extends ConsumerState<CatalogueList<T>> {
-  String _query = '';
-
   @override
   Widget build(BuildContext context) {
-    final query = normalizeSearch(_query.trim());
-    final items = widget.items
-        .where(
-          (item) => normalizeSearch(widget.searchText(item)).contains(query),
-        )
-        .toList();
-    final strings = ref.watch(catalogueStringsProvider);
+    // Pas de second champ de recherche : la barre du haut de chaque écran
+    // ouvre la recherche (plantes, noms locaux, maladies).
+    final items = widget.items;
     // La consigne est lue par la page (CataloguePage.narration), dès l'ouverture.
     return RefreshIndicator(
       onRefresh: widget.refresh,
@@ -286,33 +285,17 @@ class _CatalogueListState<T> extends ConsumerState<CatalogueList<T>> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          CatalogueHeading(title: widget.title, subtitle: widget.subtitle),
+          CatalogueHeading(
+            title: widget.title,
+            subtitle: widget.subtitle,
+            flagAsset: flagAssetFor(widget.country),
+          ),
           const SizedBox(height: AppSpacing.xl),
-          TextField(
-            onChanged: (value) => setState(() => _query = value),
-            decoration: InputDecoration(
-              labelText: widget.searchLabel,
-              prefixIcon: const Icon(Icons.search_rounded),
-              filled: true,
-              fillColor: AppColors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            strings.resultsCount(items.length),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: AppSpacing.md),
           if (items.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
               child: Text(
-                widget.items.isEmpty
-                    ? widget.emptyMessage
-                    : strings.noSearchResults,
+                widget.emptyMessage,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
             ),
@@ -351,11 +334,93 @@ class CatalogueHeading extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.emergency = false,
+    this.flagAsset,
   });
   final String title, subtitle;
   final bool emergency;
+
+  /// Drapeau du pays en fond du bandeau (assombri pour la lisibilité).
+  final String? flagAsset;
+
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) =>
+      flagAsset == null ? _plain(context) : _withFlag(context, flagAsset!);
+
+  Widget _withFlag(BuildContext context, String asset) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shade.withValues(alpha: 0.22),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Image.asset(
+                asset,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) =>
+                    const ColoredBox(color: AppColors.primaryDark),
+              ),
+            ),
+            // Dégradé sombre : le texte reste lisible sur toutes les couleurs.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.shade.withValues(alpha: 0.72),
+                      AppColors.shade.withValues(alpha: 0.38),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: textTheme.headlineLarge?.copyWith(
+                      color: AppColors.textOnPrimary,
+                      shadows: [
+                        Shadow(
+                          color: AppColors.shade.withValues(alpha: 0.5),
+                          blurRadius: 8,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    subtitle,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: AppColors.textOnPrimary.withValues(alpha: 0.92),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _plain(BuildContext context) => Container(
     padding: const EdgeInsets.all(AppSpacing.xl),
     decoration: BoxDecoration(
       color: emergency

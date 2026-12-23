@@ -7,6 +7,10 @@ import 'package:afro_mansin/features/catalogue/presentation/screens/country_scre
 import 'package:afro_mansin/features/catalogue/presentation/screens/plant_screen.dart';
 import 'package:afro_mansin/features/home/presentation/screens/home_screen.dart';
 import 'package:afro_mansin/main.dart';
+import 'dart:io';
+
+import 'package:afro_mansin/features/catalogue/presentation/widgets/catalogue_widgets.dart';
+import 'package:afro_mansin/features/catalogue/presentation/widgets/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -216,4 +220,30 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Liste Maladie : une seule barre de recherche, drapeau du pays en fond',
+    (tester) async {
+      await start(tester, location: '/catalogue/maladies');
+      // Plus de champ de filtre dans la liste : seule la barre du haut reste.
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byKey(const ValueKey('search-shortcut')), findsOneWidget);
+      final heading = tester.widget<CatalogueHeading>(
+        find.byType(CatalogueHeading),
+      );
+      expect(heading.flagAsset, 'assets/flags/bj.png');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  test('Chaque pays de la maquette retrouve son drapeau embarqué', () {
+    for (final name in maquetteCountries) {
+      final asset = flagAssetFor(name);
+      expect(asset, isNotNull, reason: name);
+      expect(File(asset!).existsSync(), isTrue, reason: asset);
+    }
+    expect(flagAssetFor('Côte d’Ivoire'), 'assets/flags/ci.png');
+    expect(flagAssetFor('  BÉNIN '), 'assets/flags/bj.png');
+    expect(flagAssetFor('Pays inconnu'), isNull);
+  });
 }

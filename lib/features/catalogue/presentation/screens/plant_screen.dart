@@ -356,8 +356,13 @@ class _Narrative extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          // Noto Sans (bodyLarge) : les caractères fon s'affichent correctement.
-          SelectableText(text, style: Theme.of(context).textTheme.bodyLarge),
+          // Début du texte seulement, « Lire la suite » pour le reste. La voix,
+          // elle, lit toujours le texte entier.
+          CollapsibleText(
+            text: text,
+            moreLabel: strings.readMore,
+            lessLabel: strings.readLess,
+          ),
           if (fon != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -513,4 +518,73 @@ String plantNarration({
   if (language != AppLanguage.fr) return plant.name;
   return narrativeFr ??
       [plant.name, plant.description].whereType<String>().join('. ');
+}
+
+/// Coupe [text] à environ [limit] caractères, à la fin d'un mot, avec « … ».
+/// Renvoie null si le texte est assez court pour être affiché en entier.
+String? previewOf(String text, {int limit = 100}) {
+  final clean = text.trim();
+  // Petite marge : inutile de cacher seulement quelques mots.
+  if (clean.length <= limit + 30) return null;
+  var cut = clean.lastIndexOf(' ', limit);
+  if (cut < limit ~/ 2) cut = limit;
+  return '${clean.substring(0, cut).replaceAll(RegExp(r'[\s,;:.]+$'), '')}…';
+}
+
+/// Texte replié sur ses premiers mots, avec un bouton « Lire la suite » /
+/// « Réduire ».
+class CollapsibleText extends StatefulWidget {
+  const CollapsibleText({
+    super.key,
+    required this.text,
+    required this.moreLabel,
+    required this.lessLabel,
+    this.limit = 100,
+  });
+  final String text, moreLabel, lessLabel;
+  final int limit;
+
+  @override
+  State<CollapsibleText> createState() => _CollapsibleTextState();
+}
+
+class _CollapsibleTextState extends State<CollapsibleText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    // Noto Sans (bodyLarge) : les caractères fon s'affichent correctement.
+    final style = Theme.of(context).textTheme.bodyLarge;
+    final preview = previewOf(widget.text, limit: widget.limit);
+    if (preview == null) return SelectableText(widget.text, style: style);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: SelectableText(
+            _expanded ? widget.text : preview,
+            style: style,
+          ),
+        ),
+        TextButton.icon(
+          onPressed: () => setState(() => _expanded = !_expanded),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.primaryDark,
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 44),
+          ),
+          iconAlignment: IconAlignment.end,
+          icon: Icon(
+            _expanded
+                ? Icons.keyboard_arrow_up_rounded
+                : Icons.keyboard_arrow_down_rounded,
+          ),
+          label: Text(_expanded ? widget.lessLabel : widget.moreLabel),
+        ),
+      ],
+    );
+  }
 }

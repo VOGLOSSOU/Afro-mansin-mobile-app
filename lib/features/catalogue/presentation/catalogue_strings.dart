@@ -137,6 +137,8 @@ abstract class CatalogueStrings {
   String photoLabel(String? type);
   String get photoUnavailable;
   String get enlargePhoto;
+  String get readMore;
+  String get readLess;
   String get closePhoto;
   String photoPosition(int index, int total);
   String get audioUnavailable;
@@ -425,6 +427,10 @@ class _CatalogueStringsFr extends CatalogueStrings {
   String get photoUnavailable => 'Photo indisponible';
   @override
   String get enlargePhoto => 'Agrandir la photo';
+  @override
+  String get readMore => 'Lire la suite';
+  @override
+  String get readLess => 'Réduire';
   @override
   String get closePhoto => 'Fermer';
   @override
@@ -745,6 +751,10 @@ class _CatalogueStringsEn extends CatalogueStrings {
   String get photoUnavailable => 'Photo unavailable';
   @override
   String get enlargePhoto => 'Enlarge photo';
+  @override
+  String get readMore => 'Read more';
+  @override
+  String get readLess => 'Show less';
   @override
   String get closePhoto => 'Close';
   @override

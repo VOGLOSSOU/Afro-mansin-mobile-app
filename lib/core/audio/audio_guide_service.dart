@@ -38,7 +38,8 @@ class PlatformAudioGuideBackend implements AudioGuideBackend, AudioWarmUp {
   }();
 
   Future<void> _useLocale(String locale) async {
-    if (_locale == locale) return; // changer de langue a un coût : seulement si besoin
+    // Changer de langue a un coût : seulement si besoin.
+    if (_locale == locale) return;
     await _tts!.setLanguage(locale);
     _locale = locale;
   }

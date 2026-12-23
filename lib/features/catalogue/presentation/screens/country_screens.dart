@@ -247,6 +247,7 @@ class CountryPlantsScreen extends ConsumerWidget {
             builder: (recipes) => CatalogueList<CountryPlant>(
               items: plantsForCountry(recipes, country.id),
               title: country.name,
+              country: country.name,
               subtitle: strings.countryPlantsIntro,
               searchLabel: strings.plantNameLabel,
               searchText: (p) => '${p.plant.name} ${p.plant.scientificName}',

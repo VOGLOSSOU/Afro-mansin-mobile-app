@@ -2,6 +2,7 @@ import 'package:afro_mansin/app/router/app_router.dart';
 import 'package:afro_mansin/core/api/public_api.dart';
 import 'package:afro_mansin/core/audio/audio_guide_service.dart';
 import 'package:afro_mansin/features/catalogue/presentation/catalogue_routes.dart';
+import 'package:afro_mansin/features/catalogue/presentation/screens/plant_screen.dart';
 import 'package:afro_mansin/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -162,5 +163,47 @@ void main() {
     });
     await start(tester, CatalogueRoutes.condition(1, 1));
     expect(audio.spoken, isEmpty);
+  });
+
+  testWidgets(
+    'Narratif long : début affiché, « Lire la suite », mais la voix lit tout',
+    (tester) async {
+      const long =
+          'Ail (Allium sativum) est une plante traditionnellement utilisée au '
+          'Bénin en cas d’hypertension. C’est une plante vivace bulbeuse, avec '
+          'des fleurs rosé pâle et un bulbe composé de gousses.';
+      final recipe = Map<String, dynamic>.from(
+        adapter.responses['/indications/1'] as Map,
+      )..['narratif_francais'] = long;
+      adapter.responses['/indications/1'] = recipe;
+      await start(
+        tester,
+        CatalogueRoutes.plant(1, recipeId: 1, countryId: 1),
+        size: const Size(430, 3000),
+      );
+
+      // La voix lit le texte entier, pas l'extrait.
+      expect(audio.spoken.last.$1, long);
+      // À l'écran : l'extrait et le bouton.
+      expect(find.text(long), findsNothing);
+      expect(find.text(previewOf(long)!), findsOneWidget);
+      await tester.tap(find.text('Lire la suite'));
+      await tester.pumpAndSettle();
+      expect(find.text(long), findsOneWidget);
+      await tester.tap(find.text('Réduire'));
+      await tester.pumpAndSettle();
+      expect(find.text(previewOf(long)!), findsOneWidget);
+    },
+  );
+
+  test('L’extrait coupe à la fin d’un mot ; un texte court reste entier', () {
+    const text =
+        'Le séné africain est un petit arbuste des régions sèches dont les feuilles '
+        'soulagent la constipation passagère chez l’adulte en bonne santé.';
+    final preview = previewOf(text)!;
+    expect(preview.length, lessThanOrEqualTo(101));
+    expect(preview, endsWith('…'));
+    expect(text.startsWith(preview.substring(0, preview.length - 1)), isTrue);
+    expect(previewOf('Texte court.'), isNull);
   });
 }

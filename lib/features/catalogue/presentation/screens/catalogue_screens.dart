@@ -139,6 +139,7 @@ class EntriesScreen extends ConsumerWidget {
           builder: (items) => CatalogueList<Vitamin>(
             items: items,
             title: countryName,
+            country: countryName,
             subtitle: strings.vitaminsSubtitle,
             searchLabel: strings.searchVitamin,
             searchText: (v) => v.name,
@@ -171,6 +172,7 @@ class EntriesScreen extends ConsumerWidget {
                     normalizeSearch(a.name).compareTo(normalizeSearch(b.name)),
               ),
             title: countryName,
+            country: countryName,
             subtitle: strings.diseasesSubtitle,
             searchLabel: strings.searchDisease,
             searchText: (c) => c.name,
@@ -205,6 +207,7 @@ class EntriesScreen extends ConsumerWidget {
         builder: (items) => CatalogueList<Condition>(
           items: items,
           title: countryName,
+          country: countryName,
           subtitle: strings.emergenciesSubtitle,
           searchLabel: strings.searchEmergency,
           searchText: (c) => c.name,

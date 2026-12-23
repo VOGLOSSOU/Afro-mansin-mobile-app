@@ -35,7 +35,9 @@ class _ScreenNarrationState extends ConsumerState<ScreenNarration> {
   void initState() {
     super.initState();
     _audio = ref.read(audioGuideProvider);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _narrate(opening: true));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _narrate(opening: true),
+    );
   }
 
   @override
