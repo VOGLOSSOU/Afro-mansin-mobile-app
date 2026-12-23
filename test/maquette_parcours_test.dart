@@ -204,9 +204,9 @@ void main() {
       );
       expect(
         y('Le séné aide en cas de constipation.'),
-        lessThan(y('Aucune photo disponible')),
+        lessThan(y('Description')),
       );
-      expect(y('Aucune photo disponible'), lessThan(y('Description')));
+      expect(find.text('Aucune photo disponible'), findsNothing);
       expect(y('Description'), lessThan(y('Posologie')));
 
       await scrollTo(

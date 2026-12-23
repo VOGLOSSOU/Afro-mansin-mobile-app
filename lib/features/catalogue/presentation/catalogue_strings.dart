@@ -132,7 +132,6 @@ abstract class CatalogueStrings {
   String get openRecipe;
 
   // Médias
-  String get noPhoto;
   String get photos;
   String photoLabel(String? type);
   String get photoUnavailable;
@@ -414,8 +413,6 @@ class _CatalogueStringsFr extends CatalogueStrings {
   @override
   String get openRecipe => 'Consulter la recette';
 
-  @override
-  String get noPhoto => 'Aucune photo disponible';
   @override
   String get photos => 'Photos';
   @override
@@ -742,8 +739,6 @@ class _CatalogueStringsEn extends CatalogueStrings {
   @override
   String get openRecipe => 'Open the recipe';
 
-  @override
-  String get noPhoto => 'No photo available';
   @override
   String get photos => 'Photos';
   @override

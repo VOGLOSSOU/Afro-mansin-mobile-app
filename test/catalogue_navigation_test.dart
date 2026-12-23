@@ -72,13 +72,8 @@ void main() {
       await tapText(tester, 'Constipation');
       await tapText(tester, 'Séné africain');
       expect(find.text('Cassia italica'), findsOneWidget);
-      // Ordre de la maquette : noms locaux, attention, narratif, puis photos.
-      await tester.scrollUntilVisible(
-        find.text('Aucune photo disponible'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Aucune photo disponible'), findsOneWidget);
+      // Sans photo : aucun bloc « pas de photo » n'est affiché.
+      expect(find.text('Aucune photo disponible'), findsNothing);
       await tester.scrollUntilVisible(
         find.text('Posologie'),
         400,

@@ -391,6 +391,8 @@ class CatalogueHeading extends StatelessWidget {
   }
 
   Widget _plain(BuildContext context) => Container(
+    // Toute la largeur, même quand le texte est court.
+    width: double.infinity,
     padding: const EdgeInsets.all(AppSpacing.xl),
     decoration: BoxDecoration(
       color: emergency

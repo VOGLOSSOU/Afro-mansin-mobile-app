@@ -8,7 +8,6 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/audio/audio_guide_service.dart';
 import '../../../../core/i18n/app_strings.dart';
-import '../../../../core/utils/app_info.dart';
 import '../../../preferences/data/app_preferences.dart';
 import '../../../preferences/presentation/widgets/header_controls.dart';
 
@@ -137,7 +136,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      // Barre d'état claire sur les photos, foncée sur la dernière page (fond clair).
+      value: last ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: AppColors.background,
         body: Stack(
@@ -162,13 +162,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ref.read(audioGuideProvider).stop();
                         context.go(AppRoutes.language);
                       },
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_rounded,
-                        color: AppColors.textOnPrimary,
+                        // Dernière page sur fond clair : icônes foncées.
+                        color: last
+                            ? AppColors.primaryDark
+                            : AppColors.textOnPrimary,
                       ),
                     ),
                     const Spacer(),
-                    const SpeakerToggleButton(onLightBackground: false),
+                    SpeakerToggleButton(onLightBackground: last),
                     if (!last)
                       TextButton(
                         onPressed: _finish,
@@ -351,119 +354,77 @@ class _SafetyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: constraints.maxHeight * 0.34,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [AppColors.primaryDark, AppColors.primary],
-                  ),
-                  borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(AppRadius.xl * 1.5),
-                  ),
-                ),
-                child: SafeArea(
-                  bottom: false,
-                  child: Center(
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Image.asset(
-                          'assets/images/logo_symbol_light.png',
-                          height: 104,
-                          semanticLabel: AppInfo.name,
-                        ),
-                        Positioned(
-                          right: -18,
-                          bottom: -6,
-                          child: Container(
-                            padding: const EdgeInsets.all(AppSpacing.sm),
-                            decoration: BoxDecoration(
-                              color: AppColors.accent,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.primary,
-                                width: 3,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.health_and_safety_rounded,
-                              color: AppColors.primaryDark,
-                              size: 26,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Le logo en grand, en filigrane, en fond de la page.
+        IgnorePointer(
+          child: Center(
+            child: FractionallySizedBox(
+              widthFactor: 0.9,
+              child: Opacity(
+                opacity: 0.07,
+                child: Image.asset(
+                  'assets/images/logo_symbol.png',
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppSpacing.xl,
-                  AppSpacing.xl,
-                  120,
+            ),
+          ),
+        ),
+        // L'information, centrée au milieu de l'écran.
+        SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                64,
+                AppSpacing.xl,
+                104,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (constraints.maxHeight - 168).clamp(
+                    0.0,
+                    double.infinity,
+                  ),
                 ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Titre avec « Réécouter » à côté : rien ne passe sous la
-                    // barre du bas, même sur un petit écran.
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            strings.safetyTitle,
-                            style: textTheme.headlineLarge?.copyWith(
-                              color: AppColors.primaryDark,
-                            ),
-                          ),
-                        ),
-                        IconButton.filledTonal(
-                          tooltip: strings.listenAgain,
-                          onPressed: onListen,
-                          style: IconButton.styleFrom(
-                            backgroundColor: AppColors.primarySurface,
-                            foregroundColor: AppColors.primaryDark,
-                          ),
-                          icon: const Icon(Icons.volume_up_rounded),
-                        ),
-                      ],
+                    Text(
+                      strings.safetyTitle,
+                      textAlign: TextAlign.center,
+                      style: textTheme.headlineLarge?.copyWith(
+                        color: AppColors.primaryDark,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       strings.safetyShortHint,
+                      textAlign: TextAlign.center,
                       style: textTheme.bodyLarge?.copyWith(
                         color: AppColors.secondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    // Encadré de la phrase de sécurité : carte entière, sans liseré.
+                    const SizedBox(height: AppSpacing.xl),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      padding: const EdgeInsets.all(AppSpacing.xl),
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
+                        color: AppColors.surface.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(AppRadius.lg),
                         border: Border.all(color: AppColors.border),
                       ),
                       child: Text(
                         strings.safetyPhrase,
+                        textAlign: TextAlign.center,
                         style: textTheme.bodyLarge?.copyWith(
                           color: AppColors.textPrimary,
-                          height: 1.5,
+                          height: 1.55,
                         ),
                       ),
                     ),
@@ -471,18 +432,32 @@ class _SafetyPage extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         strings.fonDraftNotice,
+                        textAlign: TextAlign.center,
                         style: textTheme.labelSmall?.copyWith(
                           color: AppColors.textSecondary,
                         ),
                       ),
                     ],
+                    const SizedBox(height: AppSpacing.lg),
+                    OutlinedButton.icon(
+                      onPressed: onListen,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primaryDark,
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                        ),
+                      ),
+                      icon: const Icon(Icons.volume_up_rounded),
+                      label: Text(strings.listenAgain),
+                    ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

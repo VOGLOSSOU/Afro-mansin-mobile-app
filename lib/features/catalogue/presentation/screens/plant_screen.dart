@@ -273,9 +273,9 @@ class _RecipeSection extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CatalogueHeading(
-              title: strings.recipeTitle,
-              subtitle: recipe.condition?.name ?? strings.plantIndication,
+            _RecipeHeader(
+              label: strings.recipeTitle,
+              condition: recipe.condition?.name ?? strings.plantIndication,
               emergency: recipe.condition?.isEmergency == true,
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -587,6 +587,68 @@ class _CollapsibleTextState extends State<CollapsibleText> {
           label: Text(_expanded ? widget.lessLabel : widget.moreLabel),
         ),
       ],
+    );
+  }
+}
+
+/// En-tête de la recette : annonce ce qui suit (préparation, posologie…) et
+/// la maladie concernée, sur toute la largeur.
+class _RecipeHeader extends StatelessWidget {
+  const _RecipeHeader({
+    required this.label,
+    required this.condition,
+    required this.emergency,
+  });
+  final String label, condition;
+  final bool emergency;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final color = emergency ? AppColors.danger : AppColors.primaryDark;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: emergency
+            ? AppColors.danger.withValues(alpha: 0.07)
+            : AppColors.primarySurface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.local_cafe_outlined, color: color),
+          ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: textTheme.labelLarge?.copyWith(
+                    color: color,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  condition,
+                  style: textTheme.headlineMedium?.copyWith(color: color),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

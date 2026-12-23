@@ -67,24 +67,8 @@ class _PlantGalleryState extends ConsumerState<PlantGallery> {
     final strings = ref.watch(catalogueStringsProvider);
     final valid = widget.photos.where((p) => isMediaUrl(p.url)).toList();
     final textTheme = Theme.of(context).textTheme;
-    if (valid.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        margin: const EdgeInsets.only(bottom: AppSpacing.xl),
-        decoration: BoxDecoration(
-          color: AppColors.primarySurface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        child: Column(
-          children: [
-            const Icon(Icons.eco_outlined, size: 48, color: AppColors.primary),
-            const SizedBox(height: AppSpacing.sm),
-            Text(strings.noPhoto, style: textTheme.bodyMedium),
-          ],
-        ),
-      );
-    }
+    // Sans photo : rien du tout, la fiche passe directement à la suite.
+    if (valid.isEmpty) return const SizedBox.shrink();
     final current = valid[_index.clamp(0, valid.length - 1)];
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
