@@ -559,12 +559,6 @@ class CatalogueTextSection extends ConsumerWidget {
                     tooltip: '${strings.listen} : $title',
                     color: warning ? AppColors.danger : AppColors.accent,
                   ),
-                if (text != null)
-                  CopyButton(
-                    title: title,
-                    text: text!,
-                    color: warning ? AppColors.danger : AppColors.textSecondary,
-                  ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -579,8 +573,9 @@ class CatalogueTextSection extends ConsumerWidget {
   }
 }
 
-/// Copie le titre et le texte d'une section dans le presse-papiers (pour les
-/// coller dans un message), et confirme par un petit message.
+/// Copie le titre et le texte dans le presse-papiers (pour les coller dans un
+/// message), et confirme par un petit message. Utilisé seulement sur le long
+/// texte « L'essentiel à écouter » de la fiche plante.
 class CopyButton extends ConsumerWidget {
   const CopyButton({
     super.key,

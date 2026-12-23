@@ -248,46 +248,47 @@ void main() {
     expect(flagAssetFor('Pays inconnu'), isNull);
   });
 
-  testWidgets('Copier une section : titre + texte dans le presse-papiers', (
-    tester,
-  ) async {
-    final copied = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (call) async {
-        if (call.method == 'Clipboard.setData') {
-          copied.add((call.arguments as Map)['text'] as String);
-        }
-        return null;
-      },
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+  testWidgets(
+    'Copier « L’essentiel à écouter » : texte entier dans le presse-papiers',
+    (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
-        null,
-      ),
-    );
-    const long =
-        'Le séné africain est un petit arbuste des régions sèches. Ses feuilles '
-        'soulagent la constipation passagère chez l’adulte en bonne santé.';
-    final recipe = Map<String, dynamic>.from(
-      adapter.responses['/indications/1'] as Map,
-    )..['narratif_francais'] = long;
-    adapter.responses['/indications/1'] = recipe;
-    await start(
-      tester,
-      location: CatalogueRoutes.plant(1, recipeId: 1, countryId: 1),
-      size: const Size(430, 4000),
-    );
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      const long =
+          'Le séné africain est un petit arbuste des régions sèches. Ses feuilles '
+          'soulagent la constipation passagère chez l’adulte en bonne santé.';
+      final recipe = Map<String, dynamic>.from(
+        adapter.responses['/indications/1'] as Map,
+      )..['narratif_francais'] = long;
+      adapter.responses['/indications/1'] = recipe;
+      await start(
+        tester,
+        location: CatalogueRoutes.plant(1, recipeId: 1, countryId: 1),
+        size: const Size(430, 4000),
+      );
 
-    await tester.tap(find.byTooltip('Copier : Posologie'));
-    await tester.pumpAndSettle();
-    expect(copied.last, 'Posologie\nBoire un grand verre avant de se coucher');
-    expect(find.text('Copié dans le presse-papiers'), findsOneWidget);
+      // Seul le long texte a une icône de copie, pas les petites sections.
+      expect(find.byTooltip('Copier : Posologie'), findsNothing);
+      expect(find.byTooltip('Copier : Description'), findsNothing);
 
-    // Le narratif replié est copié en entier.
-    await tester.tap(find.byTooltip('Copier : L’essentiel à écouter'));
-    await tester.pumpAndSettle();
-    expect(copied.last, 'L’essentiel à écouter\n$long');
-  });
+      // Le narratif replié est copié en entier.
+      await tester.tap(find.byTooltip('Copier : L’essentiel à écouter'));
+      await tester.pumpAndSettle();
+      expect(copied.last, 'L’essentiel à écouter\n$long');
+      expect(find.text('Copié dans le presse-papiers'), findsOneWidget);
+    },
+  );
 }
